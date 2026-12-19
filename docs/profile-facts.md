@@ -8,7 +8,7 @@
 - **Headline Ideas:** Software & AI Systems Engineer | B.Tech CSE '27
 - **GitHub:** `https://github.com/pk002-hunter`
 - **LinkedIn:** `https://www.linkedin.com/in/piyush-karnatak-72a6b2378`
-- **Public Contact Email (confirm preference before publishing):** `pkarnatak002@gmail.com` or `indianotaku002@gmail.com`
+- **Public Contact Email (Confirmed):** `indianotaku002@gmail.com`
 
 ## Education & Leadership
 - **Graphic Era Hill University** (Bhimtal, Uttarakhand) — *B.Tech in Computer Science and Engineering* (`Aug 2023 – Expected 2027`, GPA: `7.71/10.00`)
