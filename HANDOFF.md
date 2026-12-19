@@ -9,7 +9,7 @@ Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without du
 - **Antigravity:** `D:\portfolio-antigravity` on `antigravity/design-qa` for design, assets and Chrome QA.
 
 - **Tech Stack:** Zero-dependency prototype
-- **Hosting Target:** TBD
+- **Hosting Target:** GitHub Pages (`pk002-hunter.github.io`)
 
 ## Working together
 For a coordinated round, give Codex one implementation prompt in the integration folder. Follow the one-prompt workflow in AGENTS.md using `tools/team.py`. Codex reviews and commits both agents' work and records integrated notes here. The manual process below is for separate sessions only.
@@ -33,7 +33,7 @@ For a coordinated round, give Codex one implementation prompt in the integration
 ## Open Decisions Before Full Build
 1. Pick visual reference inspirations (Godly / Awwwards / Linear / Raycast) and final palette.
 2. Confirm final production framework (Next.js vs Vite + React vs Astro) after prototype review.
-3. Confirm public contact email (`pkarnatak002@gmail.com` vs `indianotaku002@gmail.com`).
+3. ~~Confirm public contact email~~ Confirmed: `indianotaku002@gmail.com`.
 
 ## Activity Log
 | Date | Agent | Summary | Next Step |
