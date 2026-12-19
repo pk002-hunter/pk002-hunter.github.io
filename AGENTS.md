@@ -1,5 +1,30 @@
 # Portfolio Workspace Rules (Shared by Antigravity & Codex)
 
+## One-prompt coordination
+When Codex receives a portfolio implementation request in the integration folder
+(`D:\portfolio`), coordinate the full round by default unless the user asks
+otherwise. Questions and reviews alone do not start a round. Never recurse from
+an agent worktree. Use the current Codex session as coordinator and implementer.
+
+1. Read HANDOFF.md and run `python tools/team.py start` here. Inspect any
+   outstanding changes before proceeding. Preserve unrelated work. Use the
+   existing worktrees, even if a skill example points to another directory.
+2. Choose a useful design, planning, asset or QA assignment. Run
+   `python tools/team.py assign "scoped assignment and acceptance criteria"`
+   from here. Send only necessary project context. For read-only QA say so.
+   Wait for dependencies, or implement independent changes in
+   `D:\portfolio-codex` while the CLI runs. Check the actual output and files.
+   If Antigravity is unavailable, report it and complete feasible work locally.
+3. Review both diffs including new files. Run checks, resolve issues and commit
+   only intended changes locally in each agent folder. Record handoff notes
+   centrally after integration. Skip empty commits. Run `python tools/team.py merge`.
+   Resolve compatible conflicts and finish any merge in progress. Preserve both
+   sides if a decision needs the user. Never reset or force a branch.
+4. Verify the integrated result per section 4. Fix regressions here. Update
+   HANDOFF.md, commit the verified integration notes and fixes, then run
+   `python tools/team.py sync`. Report results and any gaps. Keep main untouched.
+   No push, publication or deployment unless explicitly requested.
+
 ## 1. Source of Truth
 - Read `docs/profile-facts.md` before writing any bio, project card, metric, or link. Never fabricate metrics, roles, companies, or skills.
 - Read `HANDOFF.md` at the start of every session and update it when you finish a milestone.

@@ -12,6 +12,8 @@ Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without du
 - **Hosting Target:** TBD
 
 ## Working together
+For a coordinated round, give Codex one implementation prompt in the integration folder. Follow the one-prompt workflow in AGENTS.md using `tools/team.py`. Codex reviews and commits both agents' work and records integrated notes here. The manual process below is for separate sessions only.
+
 1. Check your folder and branch with `git status -sb`. Use the assigned folder for edits and preview servers. The CLI example in the handoff skill targets the integration folder. Use `-C D:\portfolio-codex` for implementation instead.
 2. Each folder has its own HANDOFF.md. To avoid conflicts during parallel work, update your own section below. Commit your changes locally and report the short commit ID.
 3. For QA of Codex work, serve the Codex prototype folder read-only on a fresh port. To read committed notes without merging, use `git show codex/implementation:HANDOFF.md` or `git show antigravity/design-qa:HANDOFF.md`.
