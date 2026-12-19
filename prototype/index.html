@@ -4,49 +4,65 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piyush Karnatak — Software &amp; AI Systems Engineer</title>
+<meta name="description" content="Explore Piyush Karnatak’s interactive simulations, machine learning projects and systems engineering work.">
+<meta property="og:image" content="./assets/og-card.png">
+<link rel="icon" href="./assets/favicon.svg">
 <link rel="stylesheet" href="./styles.css">
+<link rel="stylesheet" href="./instruments.css">
 <script type="module" src="./src/main.js"></script>
 </head>
 <body>
 <header><nav class="wrap" aria-label="Main">
-<a class="brand" href="#home" aria-label="Piyush Karnatak home"><i data-icon="terminal"></i>pk<span>.</span></a>
-<a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a>
-<button id="commands" aria-label="Open command palette"><i data-icon="command"></i><kbd>Ctrl K</kbd></button>
+ <a class="brand" href="#home" aria-label="Piyush Karnatak home"><picture><source media="(max-width:760px)" srcset="./assets/favicon.svg"><img src="./assets/brand-mark.svg" alt="" width="144" height="40"></picture></a>
+ <a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a>
+ <button id="commands" aria-label="Open command palette"><i data-icon="command"></i><kbd>Ctrl K</kbd></button>
 </nav></header>
 <main class="wrap">
 <section id="home">
  <div class="intro">
-  <div class="location micro"><i data-icon="pin"></i>Uttarakhand, India</div>
+  <div class="location micro"><i data-icon="pin"></i>Uttarakhand, India <span>B.Tech CSE ’27</span></div>
   <h1>Piyush<br>Karnatak<span>.</span></h1>
-  <p>Software &amp; AI Systems Engineer</p>
+  <strong>Software &amp; AI Systems Engineer</strong>
+  <p>I build C++ simulation engines, multilingual tokenizers and machine learning models that explain their predictions.</p>
+  <div class="chips"><span>GEHU Bhimtal · 7.71 GPA</span><span>PBL Team Lead</span><span>6 systems</span></div>
   <div class="actions"><a class="primary" href="#projects">Explore projects <i data-icon="down"></i></a><a class="secondary" id="github" href="https://github.com/pk002-hunter"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></div>
  </div>
  <div class="console">
-  <div class="bar"><strong><i data-icon="activity"></i>ALife Swarm</strong><span class="live micro" id="status">Live</span></div>
+  <div class="bar"><strong><i data-icon="activity"></i>ALife Swarm</strong><small>Browser simulation</small><span class="micro" id="status">Live</span></div>
   <div class="field">
    <canvas id="swarm" tabindex="0" aria-label="Browser simulation. Move pointer to steer, click to feed, or use arrow keys and Enter to feed."></canvas>
-   <span class="hint"><i data-icon="pointer"></i>Click to drop food</span>
+   <span class="hint"><i data-icon="pointer"></i>Click to drop food <span>· Arrow keys + Enter</span></span>
   </div>
   <div class="readings">
-   <div><b>500</b> agents</div><div><b id="fps">—</b> FPS</div><div><b id="tick">—</b> ms/tick</div>
+   <div><b>500</b> agents</div><div><b id="fps">—</b> FPS</div><div><b id="tick">—</b> ms/tick</div><div><b id="food">0</b> food</div>
    <button id="grid" aria-pressed="false" title="Toggle spatial grid" aria-label="Toggle spatial grid" data-icon="grid"></button>
-   <button id="pause" title="Pause simulation" aria-label="Pause simulation" data-icon="pause"></button>
+   <button id="pause" title="Pause simulation" aria-label="Pause simulation"></button>
   </div>
  </div>
 </section>
 <section id="projects">
  <div class="heading"><h2>Project inspector</h2><span class="micro">06 projects</span></div>
  <div class="inspector">
-  <div id="catalog" role="group" aria-label="Select a project"></div>
+  <div id="catalog" role="toolbar" aria-label="Select a project"></div>
   <article id="detail" aria-labelledby="project-title"></article>
  </div>
 </section>
-<section id="about"><h2>About</h2><div><p>I’m studying Computer Science and Engineering at Graphic Era Hill University in Bhimtal, Uttarakhand. I expect to graduate in 2027.</p><p>As a Project-Based Learning team lead, I guide four-member student teams through system design, code reviews, API integration and ML deployment.</p></div></section>
+<section id="about"><h2>About</h2>
+ <div class="about">
+  <div><p>I study computer science in Bhimtal, Uttarakhand. My projects range from keeping a swarm running on a low-resource server to showing which amenities affect a rent estimate.</p>
+   <div class="record"><small>Education · Aug 2023 – Expected 2027</small><h3>Graphic Era Hill University, Bhimtal</h3>B.Tech CSE · GPA 7.71 / 10.00</div>
+   <div class="record"><small>Leadership · Aug 2023 – Present</small><h3>Project-Based Learning Team Lead</h3>I guide four-member teams through system design, peer reviews, Git workflows, API integration and ML deployment.</div>
+  </div>
+  <div id="skills"></div>
+ </div>
+</section>
 </main>
-<footer id="contact" class="wrap"><a id="email" href="mailto:pkarnatak002@gmail.com">pkarnatak002@gmail.com <i data-icon="external"></i></a><a id="linkedin" href="https://www.linkedin.com/in/piyush-karnatak-72a6b2378">LinkedIn <i data-icon="external"></i></a><a href="#home">Back to top ↑</a></footer>
+<footer id="contact" class="wrap"><div class="heading"><h2>Contact</h2><a href="#home">Back to top ↑</a></div>
+ <div id="contacts"><a id="email" href="mailto:pkarnatak002@gmail.com">pkarnatak002@gmail.com</a><a id="linkedin" href="https://www.linkedin.com/in/piyush-karnatak-72a6b2378">LinkedIn</a></div>
+</footer>
 <dialog aria-label="Command palette">
- <div class="search"><input type="search" placeholder="Search commands…" aria-label="Search commands" autofocus><button id="close">Esc</button></div>
- <div id="results"></div>
+ <div class="search"><input type="search" role="combobox" aria-expanded="true" aria-controls="results" placeholder="Search commands…" aria-label="Search commands" autofocus><button id="close">Esc</button></div>
+ <div id="results" role="listbox" aria-label="Commands"></div>
 </dialog>
 <div id="notice" role="status"></div>
 </body>

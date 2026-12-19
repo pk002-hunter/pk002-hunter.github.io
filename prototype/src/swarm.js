@@ -24,7 +24,7 @@ export function startSwarm(icon) {
       a.trail = Array.from({length:15},(_,i)=>orbit(a,time-i/60));
       [a.x,a.y] = a.trail[0]; a.dx = a.dy = 0;
     }
-    pointer = null; food = []; draw();
+    pointer = null; food = []; step(0); draw();
   }
   // Direct cell lookup. Only inspect occupants of the surrounding nine cells.
   const key = (x,y)=>x+y*65536;
@@ -69,7 +69,9 @@ export function startSwarm(icon) {
     for(const a of agents) [a.x,a.y] = a.trail[0];
     food = food.filter(f=>(f.life-=dt)>0);
   }
+  const count=document.querySelector('#food');
   function draw() {
+    if(count.textContent!==String(food.length)) count.textContent=food.length;
     ctx.clearRect(0,0,w,h);
     if(grid.getAttribute('aria-pressed')==='true') {
       for(let x=0;x<w;x+=cell) for(let y=0;y<h;y+=cell) {
@@ -98,7 +100,7 @@ export function startSwarm(icon) {
     if(pointer?.keyboard) ctx.strokeRect(pointer.x-7,pointer.y-7,14,14);
   }
   function feed(x,y) {
-    food.push({x,y,life:4}); if(food.length>6) food.shift();
+    document.querySelector('.hint').classList.add('used'); food.push({x,y,life:4}); if(food.length>6) food.shift();
     pointer=null; draw();
   }
   canvas.onpointermove=e=>{ if(e.pointerType!=='touch') pointer={x:e.offsetX,y:e.offsetY}; };

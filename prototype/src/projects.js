@@ -19,55 +19,69 @@ const projects = [
    'Explore a sample graph · two-hop links',graph]
 ];
 
+const domains=['Simulation','NLP','Monitoring','Explainable ML','Agents','Graphs'];
+const shortNames=['ALife Swarm','Tokenization Optimizer','Android Monitor','Rent Prediction','First Agent','Network Recommender'];
+
 export function mountProjects(icon) {
-  const list = document.querySelector('#catalog');
-  const detail = document.querySelector('#detail');
-  const stacked = matchMedia('(max-width: 760px)');
-  let selected;
-
-  function positionDetail() {
-    const focused = detail.contains(document.activeElement) && document.activeElement;
-    if (stacked.matches) selected.after(detail);
-    else list.after(detail);
-    if (focused) focused.focus({preventScroll: true});
-  }
-
-  projects.forEach(([symbol,name,date,stack,description,title,mount],i)=>{
+  const list=document.querySelector('#catalog'), detail=document.querySelector('#detail');
+  const mobile=matchMedia('(max-width:760px)');
+  const orient=()=>{
+    list.setAttribute('aria-orientation',mobile.matches?'horizontal':'vertical');
+    const selected=list.querySelector('[aria-pressed=true]');
+    if (mobile.matches && selected) selected.click();
+  };
+  orient();
+  mobile.addEventListener('change',orient);
+  const buttons=projects.map(([symbol,name,date,stack,description,label,mount],i)=>{
     const button=document.createElement('button');
-    button.setAttribute('aria-controls', detail.id);
-    button.setAttribute('aria-pressed', 'false');
-    button.innerHTML=icon(symbol)+'<span>'+name+'</span>'+icon('right');
-    list.append(button);
-    function selectProject() {
-      if (selected === button) return;
-      selected?.setAttribute('aria-pressed', 'false');
-      selected = button;
-      button.setAttribute('aria-pressed', 'true');
-      detail.innerHTML=`<div class="meta micro">Project / 0${i+1}<time>${date}</time></div>
-        <h3 id="project-title">${name}</h3><div class="stack">${stack}</div><p>${description}</p>
-        <div class="demo"><div class="meta"><strong>${title}</strong><small>Demo</small></div><div id="instrument"></div></div>`;
-      mount(detail.querySelector('#instrument'));
-      if (stacked.matches) positionDetail();
-    }
-    button.onclick = () => {
-      selectProject();
-      // Moving the previous panel can shift the new selection above the viewport.
-      if (stacked.matches) button.scrollIntoView({block: 'start'});
+    const number='0'+(i+1);
+    button.innerHTML='<small>'+number+'</small>'+icon(symbol)+'<span>'+shortNames[i]+'</span><small>'+date.match(/\d{4}/)[0]+'</small>';
+    button.title=number+' · '+name;
+    button.setAttribute('aria-label',button.title);
+    button.setAttribute('aria-controls','detail');
+    button.tabIndex=-1;
+    button.setAttribute('aria-pressed','false');
+    button.onclick=()=>{
+      if (mobile.matches) list.scrollLeft=button.offsetLeft-(list.clientWidth-button.offsetWidth)/2;
+      if (button.tabIndex===0) return;
+      for (const b of buttons) {
+        b.tabIndex=b===button?0:-1;
+        b.setAttribute('aria-pressed',b===button);
+      }
+      detail.innerHTML=`<div class="meta micro">Project / ${number} · ${date}<span>${domains[i]}</span></div>
+        <h3 id="project-title" aria-live="polite">${name}</h3>
+        <div class="chips">${stack.split(' / ').map(s=>'<span>'+s+'</span>').join('')}</div>
+        <ul>${description.split('. ').map(s=>'<li>'+s.replace(/\.$/,'')+'.</li>').join('')}</ul>
+        <div class="bay"><div class="heading"><strong>${label}</strong><small>Interactive browser simulation</small></div><div class="demo"></div></div>`;
+      mount(detail.querySelector('.demo'));
     };
-    if (i === 0) selectProject();
+    button.onkeydown=e=>{
+      const target={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:buttons.length-1};
+      if (!mobile.matches) Object.assign(target,{ArrowUp:i-1,ArrowDown:i+1});
+      if (!Object.hasOwn(target,e.key)) return;
+      e.preventDefault();
+      const next=buttons[(target[e.key]+buttons.length)%buttons.length];
+      next.click();
+      next.focus({preventScroll:mobile.matches});
+    };
+    list.append(button);
+    return button;
   });
-  stacked.addEventListener('change', positionDetail);
+  buttons[0].click();
 }
+
 function checkpoint(el) {
-  el.innerHTML='<div class="steps">'+'<span></span>'.repeat(5)+'</div><output></output><div class="tools"><button>Advance generation</button><button>Checkpoint</button></div>';
-  let n=0;
-  const [advance,save]=el.querySelectorAll('button'), out=el.querySelector('output');
+  el.innerHTML='<div class="track"></div><output></output><div class="actions"><button>Next generation</button><button>Checkpoint</button></div>';
+  const [advance,save]=el.querySelectorAll('button');
+  const states=['Idle','checkpoint.tmp','fsync()','checkpoint.dat'];
+  let generation=0, state=0;
   function render() {
-    el.querySelectorAll('.steps span').forEach((s,i)=>s.classList.toggle('on',i<((n-1)%5)+1));
-    out.textContent='Generation '+n+' · '+(n && n%5===0?'WAL batch committed':n%5+' / 5 pending');
+    const progress=generation ? (generation-1)%5+1 : 0;
+    el.querySelector('.track').innerHTML=Array.from({length:5},(_,i)=>`<span class="${i<progress?'filled':''}">${i+1}</span>`).join('');
+    el.querySelector('output').textContent='Generation '+generation+' · '+(progress===5?'WAL batch committed':'Batch '+progress+'/5')+' · '+states[state];
   }
-  advance.onclick=()=>{n++;render();};
-  save.onclick=()=>{out.textContent='Gen '+n+' · checkpoint.tmp → fsync → rename → checkpoint.dat';};
+  advance.onclick=()=>{generation++; render();};
+  save.onclick=()=>{state=(state+1)%states.length; render();};
   render();
 }
 function tokens(el) {
@@ -92,52 +106,79 @@ function tokens(el) {
       const marks = parts.map(part => `<mark lang="${lang}">${part}</mark>`).join('');
       return `<span class="pieces"><span>${label}: ${parts.length} pieces</span>${marks}</span>`;
     }
-    output.innerHTML = row('Baseline', baseline) + row('Optimized', optimized);
+    output.innerHTML = row('Baseline', baseline) + row('Optimized', optimized) + '<small>'+Math.round(100*(1-optimized.split(' ').length/baseline.split(' ').length))+'% fewer pieces in this example</small>';
   }
   select.onchange = render;
   render();
 }
 function thermal(el) {
   const trace=[36,39,37,40,43,45,46,43,42,40,41,44,47,48,46,44,41,39];
-  el.innerHTML='<div class="trace">'+trace.map(v=>`<span style="height:${(v-30)*5}%"></span>`).join('')+'</div><label>Threshold <input type="range" min="35" max="50" value="43"></label><output></output>';
+  el.innerHTML='<div class="trace">'+trace.map(v=>`<span title="${v} °C" style="height:${(v-30)*5}%"></span>`).join('')+
+    [35,43,50].map(v=>`<small style="bottom:${(v-30)*5}%">${v}°</small>`).join('')+
+    '</div><label>Threshold <input type="range" min="35" max="50" value="43"></label><output></output>';
   const slider=el.querySelector('input');
   slider.oninput=()=>{
-    el.querySelectorAll('.trace span').forEach((s,i)=>s.classList.toggle('on',trace[i]>=slider.valueAsNumber));
-    el.querySelector('output').textContent=slider.value+' °C · '+trace.filter(v=>v>=slider.valueAsNumber).length+' samples at or above threshold';
+    const t=slider.valueAsNumber;
+    el.style.setProperty('--limit',(t-30)*5+'%');
+    el.querySelectorAll('.trace span').forEach((s,i)=>s.classList.toggle('hot',trace[i]>=t));
+    el.querySelector('output').textContent=t+' °C · '+trace.filter(v=>v>=t).length+' samples at or above threshold';
   };
   slider.oninput();
 }
+
 function rent(el) {
-  el.innerHTML=['Parking','Furnishing'].map((name,i)=>`<label>${name}<input type="range" min="-10" max="10" value="${i?-2:5}"><b></b></label>`).join('')+'<output></output>';
-  el.oninput=()=>{
-    let sum=0;
-    for(const input of el.querySelectorAll('input')) {
-      sum+=input.valueAsNumber;
-      input.nextElementSibling.textContent=input.value;
-    }
-    el.querySelector('output').textContent='Change from baseline = '+(sum>0?'+':'')+sum;
+  const names=['Parking','Furnishing'];
+  el.innerHTML=names.map((name,i)=>`<label><input type="checkbox" ${i?'':'checked'}> ${name}<span class="axis"><i></i></span><b></b></label>`).join('')+'<output></output>';
+  el.onchange=()=>{
+    let total=100;
+    el.querySelectorAll('label').forEach((row,i)=>{
+      const value=row.querySelector('input').checked?[8,15][i]:[-5,-10][i];
+      total+=value;
+      const bar=row.querySelector('i');
+      bar.className=value<0?'negative':'';
+      bar.style.width=Math.abs(value)*3+'%';
+      row.querySelector('b').textContent=(value>0?'+':'')+value;
+    });
+    el.querySelector('output').textContent='Baseline 100 → Estimate '+total+' units';
   };
-  el.oninput();
+  el.onchange();
 }
+
 function react(el) {
-  const states=['Thought → Find the available files','Action → list_directory(".")','Observation → notes.txt','Action → read_file("notes.txt")','Observation → “Hello, world!”'];
-  el.innerHTML='<output></output><button>Next step</button>';
-  let index=0;
-  const button=el.querySelector('button');
-  function render(){
-    el.querySelector('output').textContent=states[index];
-    button.textContent=index===states.length-1?'Restart':'Next step';
-  }
-  button.onclick=()=>{index=(index+1)%states.length;render();}; render();
-}
-function graph(el) {
-  const edges={A:'BC',B:'AD',C:'ADE',D:'BC',E:'C'};
-  el.innerHTML='<div class="tools">'+Object.keys(edges).map(k=>'<button>'+k+'</button>').join('')+'</div><output></output>';
-  for(const button of el.querySelectorAll('button')) button.onclick=()=>{
-    const node=button.textContent, direct=edges[node];
-    const two=[...new Set([...direct].flatMap(n=>[...edges[n]]))].filter(n=>n!==node&&!direct.includes(n));
-    for(const b of el.querySelectorAll('button')) b.setAttribute('aria-pressed',b===button);
-    el.querySelector('output').textContent='Neighbors: '+[...direct].join(', ')+' · Two hops: '+two.join(', ');
+  const lines=['Thought · Find the project files','Action · list_directory()','Observation · README.md, src/','Action · read_file("README.md")','Observation · Project overview loaded'];
+  el.innerHTML='<div class="history" role="log"></div><button>Next step</button>';
+  const button=el.querySelector('button'), history=el.querySelector('.history');
+  button.onclick=()=>{
+    if (history.children.length===lines.length) history.replaceChildren();
+    const line=document.createElement('div');
+    line.textContent=lines[history.children.length];
+    history.append(line);
+    button.textContent=history.children.length===lines.length?'Restart':'Next step';
   };
-  el.querySelector('button').click();
+  button.click();
+}
+
+function graph(el) {
+  const points={A:[14,50],B:[40,20],C:[40,80],D:[72,20],E:[86,80]};
+  const edges=['AB','AC','BD','CD','CE'];
+  const neighbors=id=>edges.filter(e=>e.includes(id)).map(e=>e.replace(id,''));
+  el.innerHTML='<div class="graph"><svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true"></svg></div><output></output>';
+  const panel=el.querySelector('.graph');
+  for (const [id,[x,y]] of Object.entries(points)) {
+    const b=document.createElement('button');
+    b.textContent=id;
+    b.style.cssText=`left:${x}%;top:${y}%`;
+    panel.append(b);
+    b.onclick=()=>{
+      const direct=neighbors(id);
+      const recommended=[...new Set(direct.flatMap(neighbors))].filter(n=>n!==id&&!direct.includes(n));
+      panel.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));
+      panel.querySelector('svg').innerHTML=edges.map(([a,c])=>{
+        const type=[a,c].includes(id)?'direct':(direct.includes(a)&&recommended.includes(c))||(direct.includes(c)&&recommended.includes(a))?'hop':'';
+        return `<line class="${type}" x1="${points[a][0]}" y1="${points[a][1]}" x2="${points[c][0]}" y2="${points[c][1]}"/>`;
+      }).join('');
+      el.querySelector('output').textContent='Direct: '+direct.join(', ')+' · Two-hop: '+recommended.join(', ');
+    };
+  }
+  panel.querySelector('button').click();
 }

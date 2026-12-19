@@ -19,47 +19,123 @@ document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.datase
 startSwarm(icon);
 mountProjects(icon);
 
-const dialog=document.querySelector('dialog'), search=dialog.querySelector('input');
-const results=document.querySelector('#results'), notice=document.querySelector('#notice');
-if(/Mac/.test(navigator.platform)) document.querySelector('kbd').textContent='⌘ K';
-let timeout;
-async function copy(id) {
-  const link=document.getElementById(id).href.replace(/^mailto:/,'');
-  try {
-    await navigator.clipboard.writeText(link);
-    notice.textContent='Copied '+link;
-    clearTimeout(timeout); timeout=setTimeout(()=>notice.textContent='',2800);
-  } catch { window.prompt('Copy this link',link); }
+const $ = selector => document.querySelector(selector);
+const skills = {
+  Languages: ['Python','C++17','Java','JavaScript','SQL'],
+  'Systems & Backend': ['Flask','Dash','REST APIs','SQLite3 (WAL)','CMake','Linux/Bash','systemd','ADB'],
+  'AI & Data': ['PyTorch','TensorFlow','Scikit-Learn','XGBoost','SHAP','Transformers','LLMs','ReAct Agents (google-genai)','Pandas','NetworkX'],
+  'Core CS': ['Data Structures & Algorithms','Object-Oriented Programming','System Design','DBMS']
+};
+for (const [title,items] of Object.entries(skills)) {
+  $('#skills').insertAdjacentHTML('beforeend', '<h3>'+title+'</h3><div class="chips">'+items.map(s=>'<span>'+s+'</span>').join('')+'</div>');
 }
-const commands=[
-  ...['Home','Projects','About','Contact'].map(name=>['Go to '+name,()=>location.hash=name.toLowerCase()]),
-  ['Toggle spatial grid',()=>document.querySelector('#grid').click()],
-  ['Pause / resume swarm',()=>document.querySelector('#pause').click()],
-  ...['GitHub','LinkedIn','Email'].map(name=>['Copy '+name,()=>copy(name.toLowerCase())])
-];
+const anchors = [...document.querySelectorAll('nav a:not(.brand)')];
+function updateNav() {
+  const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
+  const visible = anchors.filter(a=>$(a.hash).getBoundingClientRect().top <= 110).at(-1);
+  const atAbout = location.hash==='#about' && $('#about').getBoundingClientRect().top>=75;
+  const active = bottom && !atAbout ? anchors.at(-1) : visible;
+  for (const a of anchors) {
+    if (a===active) a.setAttribute('aria-current','location');
+    else a.removeAttribute('aria-current');
+  }
+}
+addEventListener('scroll',updateNav,{passive:true});
+addEventListener('resize',updateNav);
+addEventListener('hashchange',updateNav);
+updateNav();
+
+const dialog=$('dialog'), search=$('.search input'), results=$('#results');
+if (/Mac/.test(navigator.platform)) $('kbd').textContent='⌘ K';
+let timeout;
+async function copy(a) {
+  try {
+    await navigator.clipboard.writeText(a.href.replace(/^mailto:/,''));
+    $('#notice').textContent='Copied to clipboard';
+  } catch {
+    window.prompt('Copy this value',a.href.replace(/^mailto:/,''));
+  }
+  clearTimeout(timeout);
+  timeout=setTimeout(()=>$('#notice').textContent='',2600);
+}
+$('#contacts').prepend($('#github').cloneNode(true));
+$('#contacts a').removeAttribute('id');
+const links=[...document.querySelectorAll('#contacts a')];
+for (const a of links) {
+  const row=document.createElement('div');
+  const button=document.createElement('button');
+  button.textContent='Copy';
+  button.setAttribute('aria-label','Copy '+a.textContent);
+  button.onclick=()=>copy(a);
+  a.replaceWith(row);
+  row.append(a,button);
+}
+const groups={
+  Navigation:['Home','Projects','About','Contact'].map(name=>[name,()=>location.hash=name.toLowerCase()]),
+  Projects:[...document.querySelectorAll('#catalog button')].map(b=>[b.title,()=>{
+    b.click();
+    $('#projects').scrollIntoView();
+    b.focus({preventScroll:true});
+  }]),
+  Simulation:[['Toggle spatial grid','#grid'],['Pause / resume swarm','#pause']].map(([label,id])=>[label,()=>{
+    $(id).click();
+    $('.console').scrollIntoView({block:'center'});
+  }]),
+  'Copy links':links.map(a=>[a.id==='email'?'Copy email address':'Copy '+a.textContent,()=>copy(a)])
+};
+let options, current;
+function highlight(index) {
+  if (!options.length) return;
+  current=(index+options.length)%options.length;
+  options.forEach((el,i)=>el.setAttribute('aria-selected',i===current));
+  search.setAttribute('aria-activedescendant',options[current].id);
+  options[current].scrollIntoView({block:'nearest'});
+}
 function filter() {
   results.replaceChildren();
-  for(const [name,run] of commands) {
-    if(!name.toLowerCase().includes(search.value.trim().toLowerCase())) continue;
-    const b=document.createElement('button');
-    b.textContent=name; b.onclick=()=>{dialog.close();run();}; results.append(b);
+  search.removeAttribute('aria-activedescendant');
+  options=[];
+  for (const [group,items] of Object.entries(groups)) {
+    const matches=items.filter(([label])=>(group+' '+label).toLowerCase().includes(search.value.trim().toLowerCase()));
+    if (!matches.length) continue;
+    const section=document.createElement('div');
+    section.setAttribute('role','group');
+    section.setAttribute('aria-label',group);
+    section.innerHTML='<small>'+group+'</small>';
+    results.append(section);
+    for (const [name,run] of matches) {
+      const item=document.createElement('div'), index=options.length;
+      item.id='option-'+index;
+      item.setAttribute('role','option');
+      item.textContent=name;
+      item.onpointermove=()=>highlight(index);
+      item.onclick=()=>{dialog.close();run();};
+      section.append(item);
+      options.push(item);
+    }
   }
-  if(!results.children.length) results.textContent='No matching commands';
+  if (!options.length) results.textContent='No matching commands';
+  highlight(0);
 }
-function openPalette() {search.value=''; filter(); dialog.showModal(); search.focus();}
-document.querySelector('#commands').onclick=openPalette;
-document.querySelector('#close').onclick=()=>dialog.close();
 search.oninput=filter;
-document.addEventListener('keydown',e=>{
-  if((e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k') {
-    e.preventDefault(); return dialog.open?dialog.close():openPalette();
-  }
-  if(!dialog.open) return;
-  if(e.key==='Escape') {e.preventDefault();dialog.close();}
-  if(e.key==='Enter' && e.target===search) results.firstElementChild?.click();
-  if(['ArrowDown','ArrowUp'].includes(e.key)) {
+search.onkeydown=e=>{
+  if (['ArrowDown','ArrowUp'].includes(e.key)) {
     e.preventDefault();
-    const items=[search,...results.children], i=items.indexOf(e.target);
-    items[(i+(e.key==='ArrowDown'?1:-1)+items.length)%items.length].focus();
+    highlight(current+(e.key==='ArrowDown'?1:-1));
+  } else if (e.key==='Enter') options[current]?.click();
+};
+$('#close').onclick=()=>dialog.close();
+$('#commands').onclick=()=>{
+  search.value='';
+  dialog.showModal();
+  search.focus();
+  results.scrollTop=0;
+  filter();
+};
+document.addEventListener('keydown',e=>{
+  if ((e.metaKey||e.ctrlKey)&&e.key.toLowerCase()==='k') {
+    e.preventDefault();
+    if (dialog.open) dialog.close();
+    else $('#commands').click();
   }
 });

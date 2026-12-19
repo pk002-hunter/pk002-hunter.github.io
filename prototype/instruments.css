@@ -1,0 +1,41 @@
+.bay{border:1px solid var(--line);border-radius:10px;background:var(--inset);padding:16px}
+.bay .heading{font-size:14px;gap:4px}
+.demo{margin-top:16px}
+.demo label,.track,.pieces{display:flex;gap:8px;align-items:center}
+.demo label{min-height:44px}
+.demo input{accent-color:var(--accent);min-width:0}
+.demo input[type=range]{flex:1;height:44px}
+.demo input[type=checkbox]{width:18px;height:18px}
+.demo output{display:block;margin:12px 0;color:var(--live)}
+.track span{flex:1;text-align:center;border-radius:4px;padding:6px;background:var(--lift)}
+.track .filled,mark{background:#382016;color:#ffc4a5}
+.demo output[for]{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pieces{flex-wrap:wrap;gap:5px;color:var(--soft);align-content:start}
+.pieces span{width:100%}
+mark{border-radius:4px;padding:4px 7px}
+.pieces:first-child mark{color:var(--soft);background:var(--lift)}
+.demo output small{grid-column:1/-1;color:var(--live)}
+.trace{height:112px;margin:24px 0 4px 34px;position:relative;display:flex;align-items:end;gap:2%}
+.trace span{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
+.trace .hot,.axis .negative{background:var(--red)}
+.trace small{position:absolute;right:102%;transform:translateY(50%)}
+.trace:after{content:"";position:absolute;bottom:var(--limit);width:100%;border-top:1px dashed white}
+.axis{position:relative;flex:1;height:20px;background:linear-gradient(90deg,transparent 49%,var(--soft) 50%,transparent 51%);max-width:65%;margin-left:auto}
+.axis i{position:absolute;top:4px;height:12px;left:50%;background:var(--live)}
+.axis .negative{left:auto;right:50%}
+.demo label b{width:3ch;text-align:right}
+.history{margin-bottom:12px;line-height:2;color:var(--muted)}
+.history div:last-child{color:var(--cyan)}
+.graph{position:relative;max-width:480px;margin:auto;height:170px}
+.graph svg{width:100%;height:100%;stroke:#444953}
+.graph line{vector-effect:non-scaling-stroke;stroke-width:2}
+.direct{stroke:var(--accent)}
+.hop{stroke:var(--cyan);stroke-dasharray:5 5}
+.graph button{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%}
+.graph button[aria-pressed=true]{background:#382016}
+@media(max-width:560px){
+ .bay{padding:12px}
+ .demo select{font-size:16px}
+ .demo output[for]{grid-template-columns:1fr}
+ .demo .actions button{flex:auto}
+}
