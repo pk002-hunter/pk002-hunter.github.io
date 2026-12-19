@@ -11,6 +11,16 @@ Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without du
 - **Tech Stack:** Zero-dependency prototype
 - **Hosting Target:** GitHub Pages (`pk002-hunter.github.io`)
 
+## Active handoff to Antigravity — Polybyte experiment 06
+
+The user assigned further development to Antigravity in D:/portfolio-antigravity/polybyte. Codex has stopped implementation. Start with SAVINGS.md, savings/REPORT.md and savings/summary.json. The last dashboard write was interrupted before landing. The dashboard still shows experiment 05.
+
+- GPU training finished with one million rows on the GTX 1650. The new savings.py excludes each learned piece everywhere in a training sentence and recomputes the minimum token count. Each pruning stage matched CPU deletion scores on 104 examples. Four checkpoints and hashes are recorded in savings/training.json. Prior frequency pruning remains the control.
+- Fresh OPUS data includes 1,200 TED2020 and 450 GNOME rows per language, 16,500 examples total. Both 15% goals missed. Best original six at 65,536 IDs saved 5.29% vs byte BPE and 7.61% vs byte WordPiece. Best Indic at 32,768 saved 2.05% vs Unicode-aware BPE. Savings pruning used 1.65% more tokens than frequency at 65,536 on the original six. Do not promote these to claims of meeting either target.
+- Continue the requested dashboard update in dashboard/ and polybyte/dashboard.py. Add the new OPUS results, compare savings and frequency on identical samples at all sizes, preserve earlier results, signed per-language values, CSV and both group targets. The new summary is keyed by size then dataset then language under totals. Earlier split counts for the new model are in savings/flores-counts.json and savings/ntrex-counts.json. Match to hybrid/summary.json fresh and repeat respectively. No raw data needed for UI work.
+- Existing 25 tests passed before transfer. Add savings-specific tests including repeated IDs and equal-cost alternative paths. Run python -m polybyte.savings_report, python -m polybyte.dashboard, python -m unittest and check the UI in Chrome on mobile and desktop. Source models and data remain in D:/portfolio-codex/polybyte/models and data, ignored by Git. Keep raw corpora private. No push or deployment.
+- Preserve unrelated website work on codex/implementation (861d086). Do not merge that branch wholesale. The team script still sees divergent tips.
+
 ## Working together
 For a coordinated round, give Codex one implementation prompt in the integration folder. Follow the one-prompt workflow in AGENTS.md using `tools/team.py`. Codex reviews and commits both agents' work and records integrated notes here. The manual process below is for separate sessions only.
 
@@ -38,6 +48,7 @@ For a coordinated round, give Codex one implementation prompt in the integration
 ## Activity Log
 | Date | Agent | Summary | Next Step |
 | --- | --- | --- | --- |
+| 2026-12-19 | Codex → Antigravity | Transferred experiment 06 from 50a4ef6, including polybyte/SAVINGS.md, savings/, GPU kernel selection, OPUS preparation, scoring and reports. | Antigravity owns further development including the unfinished dashboard. |
 | 2026-12-19 | Codex + Antigravity | Integrated only Polybyte paths from e2dcec5 (hybrid training, data, scoring, report, dashboard, docs and tests). Antigravity provided read-only QA planning. GTX 1650 whole-sentence pruning, 1M training rows. Fresh 65,536-ID savings 8.72% vs BPE and 10.73% vs byte WP on original six, 3.74% vs Unicode-aware BPE on Indic. Both targets missed. Ruff, 25 tests, CLI, CSV and Chrome checks passed, including 80 dashboard states at 320, 375 and 1280 px. | Open polybyte/dist/Polybyte.html locally. Keep unrelated website commit 861d086 separate. Worktrees still diverge. |
 | 2026-12-19 | Codex + Antigravity | Imported only verified polybyte/ changes from 99f2342 (scale modules, test_scale.py, pyproject, docs and scale/ evidence). Antigravity provided read-only QA planning. Trained on 1M Wikipedia sentences. GTX 1650 CUDA pruning reproduced 4 model hashes. All 20 checkpoints passed 27,930 round trips each. Ruff, 22 tests, corpus check and report regeneration passed. At 65,536 IDs vs BPE, original six saved 4.54%, Indic 62.10% (1.48% vs mark-aware). | Keep separate group claims. Team start found unrelated website commit 861d086 on codex/implementation. Branch import blocked. Preserve it separately and reconcile before the next shared round. |
 | 2026-12-19 | Codex + Antigravity | Integrated 5cfd659 in polybyte/ (factorial, heldout, compare, model, tests, manifest, docs and factorial/ evidence). Antigravity advised on matched budgets and exact decoding. Local review, Ruff, 19 tests and repeat scoring of 12 checkpoints on 22,236 aligned Belebele questions and MASSIVE utterances passed. Cross-word led seven new variants at 5.14% vs BPE and 8.81% vs byte WordPiece. All missed 15%. | Keep the mark-aware control. Use fresh external data for new tuning. Website unchanged. |
