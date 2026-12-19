@@ -148,12 +148,12 @@ Direction A directly sharpens the existing amber-on-dark telemetry concept into 
 - **Detail Pane (`#detail`) Structure:**
   1. **Meta Header:** `PROJECT / 0X` · Date (`Nov 2026`, etc.) · Domain Badge.
   2. **Title & Stack Chips:** Individual bordered mono pills (`C++17`, `SQLite3 WAL`, `CMake`, `Linux`) instead of slash-separated plain text.
-  3. **Verified Architecture Notes (2–3 concise bullets):** Grounded strictly in `profile-facts.md` (e.g., `O(1)` `SpatialGrid`, `15%` fragmentation reduction, `90%+` XGBoost accuracy).
+  3. **Verified Architecture Notes (2–3 concise bullets):** Grounded strictly in `profile-facts.md` (e.g., `O(1)` `SpatialGrid`, byte-level BPE, `90%+` XGBoost accuracy).
   4. **Instrument Bay (`.demo`):** Explicit top-right label `Interactive Browser Simulation` (replacing ambiguous `Demo`) to clearly separate live UI toys from production benchmarks.
 
 ### 4.4 Upgraded Micro-Instruments (Projects 01–06)
 1. **01 · ALife Swarm:** 5-step generation progress track (`1..5 -> WAL Batch Commit`) + atomic persistence state badge cycling `IDLE -> checkpoint.tmp -> fsync() -> checkpoint.dat`.
-2. **02 · Multilingual Tokenization Optimizer:** Sample selector (`नमस्ते`, `tokenization`, `read_file()`) with side-by-side `Baseline` vs `Optimized` piece counts, `-Δ%` reduction pill, and color-coded token chips (`--text-muted` baseline vs `--accent-chip-fg` optimized).
+2. **02 · Multilingual BPE Tokenizer:** Editable text, sample buttons, token IDs and exact reconstruction check.
 3. **03 · Smart Android Performance Monitor:** 18-sample vertical bar chart with `35°C / 43°C / 50°C` reference ticks, horizontal dashed threshold line synced to the range slider, and color shift from `--accent` to `--telemetry-crit` above threshold.
 4. **04 · Explainable House Rent Prediction Engine:** Bidirectional zero-centered SHAP horizontal bars (`Parking`, `Furnishing`) showing positive (`--telemetry-live`) vs negative (`--telemetry-crit`) contribution from baseline.
 5. **05 · First Agent:** Append-only terminal step trace (`Thought -> Action -> Observation`) rendering completed steps as dimmed history and the current step highlighted in `--accent` / `--telemetry-cyan`.

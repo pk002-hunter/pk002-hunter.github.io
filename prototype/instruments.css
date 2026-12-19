@@ -9,12 +9,11 @@
 .demo output{display:block;margin:12px 0;color:var(--live)}
 .track span{flex:1;text-align:center;border-radius:4px;padding:6px;background:var(--lift)}
 .track .filled,mark{background:#382016;color:#ffc4a5}
-.demo output[for]{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.pieces{flex-wrap:wrap;gap:5px;color:var(--soft);align-content:start}
-.pieces span{width:100%}
-mark{border-radius:4px;padding:4px 7px}
-.pieces:first-child mark{color:var(--soft);background:var(--lift)}
-.demo output small{grid-column:1/-1;color:var(--live)}
+.demo textarea{width:100%;resize:vertical;background:var(--lift);color:var(--ink);border:1px solid var(--muted);border-radius:6px;padding:10px;font:16px/1.5 var(--mono)}
+.pieces{flex-wrap:wrap;gap:5px;max-height:220px;overflow:auto;margin-bottom:10px}
+.pieces mark{border-radius:4px;padding:4px 7px;text-align:center;overflow-wrap:anywhere;max-width:100%;unicode-bidi:isolate}
+.pieces mark:nth-child(even){color:var(--ink);background:var(--lift)}
+.pieces small{display:block;color:inherit;font-size:11px}
 .trace{height:112px;margin:24px 0 4px 34px;position:relative;display:flex;align-items:end;gap:2%}
 .trace span{flex:1;background:var(--accent);border-radius:3px 3px 0 0}
 .trace .hot,.axis .negative{background:var(--red)}
@@ -36,6 +35,5 @@ mark{border-radius:4px;padding:4px 7px}
 @media(max-width:560px){
  .bay{padding:12px}
  .demo select{font-size:16px}
- .demo output[for]{grid-template-columns:1fr}
  .demo .actions button{flex:auto}
 }

@@ -27,10 +27,9 @@
    - SQLite3 WAL persistence with prepared statements and batched commits every 5 generations + atomic `fsync` + rename checkpointing (`checkpoint.tmp` -> `checkpoint.dat`).
    - Automated Ubuntu setup, `systemd` resource-isolated service, `SIGINT`/`SIGTERM` graceful flush, and Bash cron watchdog.
 
-2. **Multilingual Tokenization Optimizer for LLMs** (`May 2026 – Present`, Python / PyTorch / Transformers / NLP)
-   - Modular subword tokenizer pipeline addressing token fragmentation in low-resource languages and code syntaxes.
-   - Reduced token fragmentation by **15%** across multilingual evaluation datasets without losing reconstruction fidelity.
-   - Benchmarked cleanly against BPE and WordPiece baselines on open-source LLMs.
+2. **Multilingual BPE Tokenizer** (`Dec 2026`, JavaScript / UTF-8)
+   - Trains byte-pair merges on a small hand-written multilingual corpus and displays token IDs and exact reconstruction in the browser.
+   - Educational vocabulary independent of any pretrained LLM. No comparative performance claim.
 
 3. **Smart Android Performance Monitor** (`Feb 2025 – Apr 2025`, Python / Flask / Dash / SQLite / ADB / Time-Series ML)
    - Real-time telemetry dashboard interfacing with Android devices over USB and Wi-Fi via ADB to extract CPU, memory, and thermal metrics.

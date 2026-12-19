@@ -1,10 +1,12 @@
+import {tokens} from './token-demo.js';
+
 const projects = [
   ['Swarm','ALife Swarm','Nov 2026','C++17 / SQLite3 / CMake / Linux',
    'A headless neuroevolution engine runs 500 autonomous agents with an O(1) spatial grid hash and zero runtime heap allocation. SQLite3 WAL commits are batched every five generations.',
    'Persistence cycle',checkpoint],
-  ['Type','Multilingual Tokenization Optimizer for LLMs','May 2026 – Present','Python / PyTorch / Transformers',
-   'The subword pipeline reduced fragmentation by 15% across multilingual evaluation datasets while preserving reconstruction fidelity. Benchmarks included BPE and WordPiece.',
-   'Illustrative token splits',tokens],
+  ['Type','Multilingual BPE Tokenizer','Dec 2026','JavaScript / UTF-8 / Byte Pair Encoding',
+   'A small multilingual corpus teaches the tokenizer which byte pairs to merge. Try your own text to see the token IDs and check that decoding restores every character.',
+   'Live tokenizer',tokens],
   ['Phone','Smart Android Performance Monitor','Feb 2025 – Apr 2025','Python / Flask / Dash / SQLite / ADB',
    'ADB streams CPU, memory and thermal readings over USB or Wi-Fi. Indexed SQLite queries and ARIMA/LSTM forecasts help anticipate thermal throttling and battery bottlenecks.',
    'Synthetic thermal trace',thermal],
@@ -20,7 +22,7 @@ const projects = [
 ];
 
 const domains=['Simulation','NLP','Monitoring','Explainable ML','Agents','Graphs'];
-const shortNames=['ALife Swarm','Tokenization Optimizer','Android Monitor','Rent Prediction','First Agent','Network Recommender'];
+const shortNames=['ALife Swarm','BPE Tokenizer','Android Monitor','Rent Prediction','First Agent','Network Recommender'];
 
 export function mountProjects(icon) {
   const list=document.querySelector('#catalog'), detail=document.querySelector('#detail');
@@ -52,7 +54,7 @@ export function mountProjects(icon) {
         <h3 id="project-title" aria-live="polite">${name}</h3>
         <div class="chips">${stack.split(' / ').map(s=>'<span>'+s+'</span>').join('')}</div>
         <ul>${description.split('. ').map(s=>'<li>'+s.replace(/\.$/,'')+'.</li>').join('')}</ul>
-        <div class="bay"><div class="heading"><strong>${label}</strong><small>Interactive browser simulation</small></div><div class="demo"></div></div>`;
+        <div class="bay"><div class="heading"><strong>${label}</strong><small>${mount===tokens?'Local demo model':'Interactive browser simulation'}</small></div><div class="demo"></div></div>`;
       mount(detail.querySelector('.demo'));
     };
     button.onkeydown=e=>{
@@ -82,33 +84,6 @@ function checkpoint(el) {
   }
   advance.onclick=()=>{generation++; render();};
   save.onclick=()=>{state=(state+1)%states.length; render();};
-  render();
-}
-function tokens(el) {
-  const samples = [
-    {lang: 'hi', baseline: 'न म स् ते', optimized: 'नम स्ते'},
-    {lang: 'en', baseline: 'to ken iz at ion', optimized: 'token ization'},
-    {lang: 'en', baseline: 're ad _ fi le ( )', optimized: 'read _file ()'}
-  ];
-  el.innerHTML = '<label>Sample <select id="sample"></select></label><output for="sample" aria-atomic="true"></output>';
-  const select = el.querySelector('select');
-  const output = el.querySelector('output');
-  for (const {lang, baseline} of samples) {
-    const option = new Option(baseline.replaceAll(' ', ''));
-    option.lang = lang;
-    select.add(option);
-  }
-
-  function render() {
-    const {lang, baseline, optimized} = samples[select.selectedIndex];
-    function row(label, split) {
-      const parts = split.split(' ');
-      const marks = parts.map(part => `<mark lang="${lang}">${part}</mark>`).join('');
-      return `<span class="pieces"><span>${label}: ${parts.length} pieces</span>${marks}</span>`;
-    }
-    output.innerHTML = row('Baseline', baseline) + row('Optimized', optimized) + '<small>'+Math.round(100*(1-optimized.split(' ').length/baseline.split(' ').length))+'% fewer pieces in this example</small>';
-  }
-  select.onchange = render;
   render();
 }
 function thermal(el) {

@@ -4,7 +4,7 @@ The portfolio-codex review covered the deployed prototype. Its scores were subje
 
 ## What still applies locally
 
-Codex and Antigravity compared the report with Obsidian Telemetry at `41b347d`. Its introduction already shows graduation year, GEHU Bhimtal, GPA and team leadership. About gives the full university name. The console identifies the browser simulation. The tokenizer distinguishes examples from the aggregate 15% result. Mobile controls have a 44 px minimum and the project list scrolls horizontally.
+Codex and Antigravity compared the report with Obsidian Telemetry at `41b347d`. Its introduction already shows graduation year, GEHU Bhimtal, GPA and team leadership. About gives the full university name. The console identifies the browser simulation. The earlier tokenizer percentage was unsupported and has been withdrawn. Mobile controls have a 44 px minimum and the project list scrolls horizontally.
 
 Codex also checked Living Systems at `589346d` separately. Both designs lack a résumé and verified project links. Both report an undefined regression accuracy figure. Keep the designs separate during this review.
 
@@ -23,7 +23,7 @@ Codex also checked Living Systems at `589346d` separately. Both designs lack a r
 | Project | Most useful evidence |
 | --- | --- |
 | ALife Swarm | C++ spatial grid code and checkpoint recovery example |
-| Tokenization | Dataset names, baselines and calculation of the aggregate reduction |
+| Tokenization | Training corpus, merge rules and held-out reconstruction tests |
 | Android monitor | Dashboard capture and forecast evaluation |
 | Rent prediction | Original evaluation output and example API response |
 | First Agent | Tool permission boundaries and a failed-action example |
