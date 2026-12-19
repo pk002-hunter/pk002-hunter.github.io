@@ -1,0 +1,108 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 820" width="1200" height="820" role="img" aria-label="Obsidian Telemetry Design Specification Visual Board">
+  <rect width="1200" height="820" fill="#08090C"/>
+  <rect x="16" y="16" width="1168" height="788" rx="16" fill="#0B0D10" stroke="rgba(255,255,255,0.08)"/>
+
+  <!-- Header -->
+  <text x="48" y="64" fill="#FF7A3D" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="13" font-weight="600" letter-spacing="1.6">// DESIGN SPECIFICATION BOARD · CONCEPT A</text>
+  <text x="48" y="102" fill="#F3F4F6" font-family="'Space Grotesk', 'Segoe UI', sans-serif" font-size="34" font-weight="700" letter-spacing="-0.8">Obsidian Telemetry — Tokens, Directions &amp; Hierarchy</text>
+  <text x="48" y="130" fill="#8B93A1" font-family="'Inter', 'Segoe UI', sans-serif" font-size="15">Verified contrast ratios (WCAG 2.1) · 4-tier surface depth · Type scale · 3 evaluated directions</text>
+
+  <!-- Section 1: Recommended Color Palette & Surface Tiers -->
+  <text x="48" y="178" fill="#B8BDC7" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="12" letter-spacing="1.4">01 / SURFACE HIERARCHY &amp; SEMANTIC TOKENS (DIRECTION A)</text>
+
+  <!-- Swatch Row 1: Surfaces -->
+  <g transform="translate(48, 196)" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace">
+    <!-- Canvas -->
+    <rect width="206" height="92" rx="10" fill="#08090C" stroke="rgba(255,255,255,0.14)"/>
+    <text x="16" y="34" fill="#F3F4F6" font-size="13" font-weight="600">--bg-canvas</text>
+    <text x="16" y="56" fill="#8B93A1" font-size="12">#08090C</text>
+    <text x="16" y="76" fill="#8B93A1" font-size="11">Page Void</text>
+
+    <!-- Inset -->
+    <rect x="224" width="206" height="92" rx="10" fill="#0B0D10" stroke="rgba(255,255,255,0.14)"/>
+    <text x="240" y="34" fill="#F3F4F6" font-size="13" font-weight="600">--bg-inset</text>
+    <text x="240" y="56" fill="#8B93A1" font-size="12">#0B0D10</text>
+    <text x="240" y="76" fill="#8B93A1" font-size="11">Canvas &amp; Demo Well</text>
+
+    <!-- Surface -->
+    <rect x="448" width="206" height="92" rx="10" fill="#0F1115" stroke="rgba(255,255,255,0.14)"/>
+    <text x="464" y="34" fill="#F3F4F6" font-size="13" font-weight="600">--bg-surface</text>
+    <text x="464" y="56" fill="#8B93A1" font-size="12">#0F1115</text>
+    <text x="464" y="76" fill="#8B93A1" font-size="11">Cards &amp; Console Shell</text>
+
+    <!-- Elevated -->
+    <rect x="672" width="206" height="92" rx="10" fill="#161920" stroke="rgba(255,255,255,0.16)"/>
+    <text x="688" y="34" fill="#F3F4F6" font-size="13" font-weight="600">--bg-elevated</text>
+    <text x="688" y="56" fill="#8B93A1" font-size="12">#161920</text>
+    <text x="688" y="76" fill="#8B93A1" font-size="11">Controls &amp; Hover</text>
+
+    <!-- Ink -->
+    <rect x="896" width="208" height="92" rx="10" fill="#F3F4F6"/>
+    <text x="912" y="34" fill="#08090C" font-size="13" font-weight="700">--text-primary</text>
+    <text x="912" y="56" fill="#161920" font-size="12">#F3F4F6</text>
+    <text x="912" y="76" fill="#161920" font-size="11">18.09:1 on Void (AAA)</text>
+  </g>
+
+  <!-- Swatch Row 2: Accents -->
+  <g transform="translate(48, 306)" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace">
+    <rect width="206" height="92" rx="10" fill="#FF7A3D"/>
+    <text x="16" y="34" fill="#1A0D07" font-size="13" font-weight="700">--accent</text>
+    <text x="16" y="56" fill="#1A0D07" font-size="12">#FF7A3D</text>
+    <text x="16" y="76" fill="#1A0D07" font-size="11">7.29:1 on Surface (AAA)</text>
+
+    <rect x="224" width="206" height="92" rx="10" fill="#382016" stroke="rgba(255,122,61,0.45)"/>
+    <text x="240" y="34" fill="#FFC4A5" font-size="13" font-weight="600">--accent-chip</text>
+    <text x="240" y="56" fill="#FFC4A5" font-size="12">#382016 / #FFC4A5</text>
+    <text x="240" y="76" fill="#FFC4A5" font-size="11">9.88:1 Contrast (AAA)</text>
+
+    <rect x="448" width="206" height="92" rx="10" fill="#0F1115" stroke="#3EE8A5" stroke-opacity="0.5"/>
+    <circle cx="468" cy="30" r="6" fill="#3EE8A5"/>
+    <text x="482" y="34" fill="#3EE8A5" font-size="13" font-weight="600">--telemetry-live</text>
+    <text x="464" y="56" fill="#B8BDC7" font-size="12">#3EE8A5</text>
+    <text x="464" y="76" fill="#8B93A1" font-size="11">11.96:1 · Live / WAL</text>
+
+    <rect x="672" width="206" height="92" rx="10" fill="#0F1115" stroke="#52C4FF" stroke-opacity="0.5"/>
+    <circle cx="692" cy="30" r="6" fill="#52C4FF"/>
+    <text x="706" y="34" fill="#52C4FF" font-size="13" font-weight="600">--telemetry-cyan</text>
+    <text x="688" y="56" fill="#B8BDC7" font-size="12">#52C4FF</text>
+    <text x="688" y="76" fill="#8B93A1" font-size="11">9.63:1 · 2-Hop / Forecast</text>
+
+    <rect x="896" width="208" height="92" rx="10" fill="#0F1115" stroke="#F87171" stroke-opacity="0.5"/>
+    <circle cx="916" cy="30" r="6" fill="#F87171"/>
+    <text x="930" y="34" fill="#F87171" font-size="13" font-weight="600">--telemetry-crit</text>
+    <text x="912" y="56" fill="#B8BDC7" font-size="12">#F87171</text>
+    <text x="912" y="76" fill="#8B93A1" font-size="11">6.83:1 · Throttle / Neg</text>
+  </g>
+
+  <!-- Section 2: Typography Specimen -->
+  <text x="48" y="444" fill="#B8BDC7" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="12" letter-spacing="1.4">02 / TYPOGRAPHY SPECIMEN &amp; TABULAR TELEMETRY</text>
+  <rect x="48" y="462" width="1104" height="148" rx="12" fill="#0F1115" stroke="rgba(255,255,255,0.10)"/>
+  <text x="74" y="514" fill="#F3F4F6" font-family="'Space Grotesk', 'Segoe UI', sans-serif" font-size="38" font-weight="700" letter-spacing="-1.2">Space Grotesk Display <tspan fill="#FF7A3D">.</tspan></text>
+  <text x="74" y="548" fill="#B8BDC7" font-family="'Inter', 'Segoe UI', sans-serif" font-size="16">Inter Body (16px / 1.68) — Clear technical narrative bounded strictly to verified engineering metrics.</text>
+  <text x="74" y="582" fill="#8B93A1" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="14">JetBrains Mono (tabular-nums):  <tspan fill="#F3F4F6">500</tspan> agents  |  <tspan fill="#3EE8A5">60</tspan> FPS  |  <tspan fill="#FF7A3D">0.42</tspan> ms/tick  |  -15% fragmentation</text>
+
+  <!-- Section 3: Evaluated Directions Comparison -->
+  <text x="48" y="652" fill="#B8BDC7" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="12" letter-spacing="1.4">03 / THREE EXPLORED DESIGN DIRECTIONS</text>
+  <g transform="translate(48, 670)">
+    <!-- A -->
+    <rect width="352" height="108" rx="10" fill="#161920" stroke="#FF7A3D" stroke-width="1.5"/>
+    <text x="18" y="30" fill="#FF7A3D" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="12" font-weight="700">A · OBSIDIAN TELEMETRY (RECOMMENDED)</text>
+    <text x="18" y="54" fill="#F3F4F6" font-family="'Inter', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Linear × Teenage Engineering</text>
+    <text x="18" y="78" fill="#B8BDC7" font-family="'Inter', 'Segoe UI', sans-serif" font-size="12.5">Obsidian slate + Signal Amber + Mint/Cyan.</text>
+    <text x="18" y="96" fill="#8B93A1" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11">Evolves Concept A without breaking DNA.</text>
+
+    <!-- B -->
+    <rect x="376" width="352" height="108" rx="10" fill="#0D1015" stroke="rgba(56,189,248,0.35)"/>
+    <text x="394" y="30" fill="#38BDF8" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="12" font-weight="700">B · PHOSPHOR LAB</text>
+    <text x="394" y="54" fill="#F3F4F6" font-family="'Inter', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Raycast × Vercel Research</text>
+    <text x="394" y="78" fill="#B8BDC7" font-family="'Inter', 'Segoe UI', sans-serif" font-size="12.5">Pitch carbon + Electric Cyan + Violet.</text>
+    <text x="394" y="96" fill="#8B93A1" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11">Crisp AI tone; drops warm swarm identity.</text>
+
+    <!-- C -->
+    <rect x="752" width="352" height="108" rx="10" fill="#F5F4F0" stroke="rgba(20,21,24,0.2)"/>
+    <text x="770" y="30" fill="#E8551E" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="12" font-weight="700">C · DIETER PAPER</text>
+    <text x="770" y="54" fill="#141518" font-family="'Inter', 'Segoe UI', sans-serif" font-size="14" font-weight="600">Braun Industrial Editorial</text>
+    <text x="770" y="78" fill="#334155" font-family="'Inter', 'Segoe UI', sans-serif" font-size="12.5">Warm Alabaster page + Dark Sim Insets.</text>
+    <text x="770" y="96" fill="#64748B" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="11">High memorability; daylight-first feel.</text>
+  </g>
+</svg>

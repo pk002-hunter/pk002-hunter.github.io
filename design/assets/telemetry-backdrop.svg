@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 450" width="800" height="450" role="img" aria-label="Telemetry viewport calibration grid">
+  <defs>
+    <pattern id="dot-grid" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="12" cy="12" r="0.9" fill="#FFFFFF" fill-opacity="0.10"/>
+    </pattern>
+    <radialGradient id="amber-core" cx="50%" cy="48%" r="52%">
+      <stop offset="0%" stop-color="#FF7A3D" stop-opacity="0.14"/>
+      <stop offset="55%" stop-color="#FF7A3D" stop-opacity="0.04"/>
+      <stop offset="100%" stop-color="#0B0D10" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="800" height="450" fill="#0B0D10"/>
+  <rect width="800" height="450" fill="url(#dot-grid)"/>
+  <rect width="800" height="450" fill="url(#amber-core)"/>
+
+  <!-- Subtle central crosshair & orbital calibration ring -->
+  <g stroke="#FFFFFF" stroke-opacity="0.06" fill="none" stroke-width="1">
+    <circle cx="400" cy="225" r="118" stroke-dasharray="3 6"/>
+    <circle cx="400" cy="225" r="186" stroke-dasharray="2 10"/>
+    <line x1="388" y1="225" x2="412" y2="225"/>
+    <line x1="400" y1="213" x2="400" y2="237"/>
+  </g>
+
+  <!-- Corner calibration reticles -->
+  <g stroke="#FF7A3D" stroke-opacity="0.45" stroke-width="1.25" fill="none">
+    <path d="M16 28V16h12"/>
+    <path d="M772 16h12v12"/>
+    <path d="M16 422v12h12"/>
+    <path d="M784 422v12h-12"/>
+  </g>
+
+  <!-- Micro coordinate markers -->
+  <g fill="#8B93A1" fill-opacity="0.55" font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="10">
+    <text x="34" y="27">SPATIAL_GRID // 32PX</text>
+    <text x="688" y="27">O(1) BUCKETS</text>
+  </g>
+</svg>

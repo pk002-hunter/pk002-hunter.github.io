@@ -3,7 +3,7 @@
 Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without duplicating or overwriting work.
 
 ## Current Status
-- **Phase:** `Phase 1 — Concept Locked; Codex Prototyping Unique Core Module`
+- **Phase:** Phase 1 prototype and design proposal integrated. Design approval pending.
 - **Integration:** `D:\portfolio` on `feat/codex-telemetry-prototype`. Combine reviewed work here. Leave main unchanged until approved.
 - **Codex:** `D:\portfolio-codex` on `codex/implementation` for code and tests.
 - **Antigravity:** `D:\portfolio-antigravity` on `antigravity/design-qa` for design, assets and Chrome QA.
@@ -23,8 +23,10 @@ Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without du
 - Next step is independent Antigravity QA of the committed prototype, especially mobile navigation and native select behavior.
 
 ### Antigravity notes
-Next up is Chrome verification of the mobile selection fix and desktop layout.
 - **Chosen Concept:** `Concept A — System Telemetry & Live Sandbox Portfolio`
+- **Design Review & Spec:** Completed audit of `prototype/` and authored [docs/design-spec.md](docs/design-spec.md) evaluating 3 directions (`Obsidian Telemetry`, `Phosphor Lab`, `Dieter Paper`) with **Direction A (`Obsidian Telemetry`)** recommended.
+- **Visual Assets Created:** `design/assets/brand-mark.svg`, `favicon.svg`, `telemetry-backdrop.svg`, `graph-recommender-diagram.svg`, `og-card.svg`, and `design-tokens-board.svg` (all XML-validated; no implementation files in `prototype/` modified).
+- **Next Up:** Review the design board and specification. Keep the working inline mobile panel unless the horizontal layout is approved.
 
 ## Open Decisions Before Full Build
 1. Pick visual reference inspirations (Godly / Awwwards / Linear / Raycast) and final palette.
@@ -34,9 +36,11 @@ Next up is Chrome verification of the mobile selection fix and desktop layout.
 ## Activity Log
 | Date | Agent | Summary | Next Step |
 | --- | --- | --- | --- |
+| 2026-12-19 | Codex | Integrated 5123aa9 (prototype) and da7926f (design assets and specification). Updated HANDOFF.md and docs/design-spec.md to distinguish the mobile fix from the proposed redesign. JS syntax passed. Chrome passed all six project selections, three tokenizer samples and overflow checks at 375, 760, 761 and 1280 px, plus mobile Tab navigation. All six SVGs parsed and opened in Chrome. | Review Obsidian Telemetry and choose the mobile layout before styling. |
 | 2026-12-19 | Codex | Prepared separate Git worktrees with a common local checkpoint of HANDOFF.md and the five existing prototype files. JS syntax checks passed. | Open each agent in its assigned folder and coordinate review by commit ID. |
 | 2026-12-19 | Antigravity | Initialized Git repo, `AGENTS.md`, `docs/profile-facts.md`, `codex-handoff` skill, and `HANDOFF.md`. | User selected Concept A. |
 | 2026-12-19 | Antigravity | Locked Concept A in `HANDOFF.md` and branched `feat/codex-telemetry-prototype` for Codex. | Delegate unique interactive prototype to Codex via `codex exec`. |
 | 2026-12-19 | Codex | Built offline Concept A in `prototype/index.html`, `styles.css`, and `src/{main,swarm,projects}.js`. Amber swarm trails, grid occupancy, measured browser telemetry, six interactive project demos and a keyboard command palette. All modules passed node --check, local references served correctly, and mock canvas controls passed. | Antigravity to review in Chrome at 375px and 1280px+ including overflow, keyboard and reduced motion. Browser access and headless rendering were blocked here. Placeholder `pkarnatak002@gmail.com` awaits user confirmation before publishing. |
 | 2026-12-19 | Antigravity | Verified factual accuracy against `docs/profile-facts.md` and code quality; labeled `Baseline` vs `Optimized` in the tokenization demo, forced explicit inherited text color on `dialog`/`.search input`, and re-verified all JS files with `node --check`. Local preview server started on `http://127.0.0.1:8127/`. Automated Chrome DevTools check could not connect (remote debugging / `DevToolsActivePort` not enabled). | User to preview `http://127.0.0.1:8127/` (or enable Chrome remote debugging at `chrome://inspect/#remote-debugging` for automated QA) and share inspiration picks + final stack choice. |
 | 2026-12-19 | Codex | Reviewed prototype source and live preview at 375px and 1280px. No horizontal overflow on initial layouts. Mobile tokenizer selection scrolled the selected row out of view. Only HANDOFF.md changed. | Clarify browser simulation and illustrative results, add verified project evidence and improve mobile selection. |
+| 2026-12-19 | Antigravity | Reviewed `prototype/` architecture, typography, contrast, hierarchy, and interactions. Authored `docs/design-spec.md` (3 directions, WCAG-verified Obsidian Telemetry tokens, mobile inspector rail fix, micro-instrument upgrades) and created 6 SVG assets in `design/assets/`. No implementation files modified. | User to review design spec & visual board to confirm direction, stack, and public email before Codex implements. |

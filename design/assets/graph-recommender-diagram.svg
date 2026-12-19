@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 420 220" width="420" height="220" role="img" aria-label="Graph-Based Network Recommender 5-node topology blueprint (Node A active)">
+  <rect width="420" height="220" rx="10" fill="#0B0D10"/>
+  <rect x="0.5" y="0.5" width="419" height="219" rx="9.5" fill="none" stroke="rgba(255,255,255,0.08)"/>
+
+  <!-- Legend -->
+  <g font-family="ui-monospace, 'JetBrains Mono', Consolas, monospace" font-size="10">
+    <line x1="18" y1="22" x2="36" y2="22" stroke="#FF7A3D" stroke-width="2.2"/>
+    <text x="42" y="25" fill="#B8BDC7">1-hop neighbor (B, C)</text>
+    <line x1="184" y1="22" x2="202" y2="22" stroke="#52C4FF" stroke-width="2" stroke-dasharray="4 3"/>
+    <text x="208" y="25" fill="#B8BDC7">2-hop recommendation (D, E)</text>
+  </g>
+
+  <!-- Base inactive edges -->
+  <g stroke="rgba(255,255,255,0.14)" stroke-width="1.5">
+    <line x1="175" y1="74" x2="300" y2="74"/>  <!-- B-D -->
+    <line x1="175" y1="164" x2="300" y2="74"/> <!-- C-D -->
+    <line x1="175" y1="164" x2="355" y2="164"/><!-- C-E -->
+  </g>
+
+  <!-- 2-hop recommended paths from A (through B/C to D/E) -->
+  <g stroke="#52C4FF" stroke-width="2" stroke-dasharray="5 4" stroke-opacity="0.85">
+    <line x1="175" y1="74" x2="300" y2="74"/>
+    <line x1="175" y1="164" x2="300" y2="74"/>
+    <line x1="175" y1="164" x2="355" y2="164"/>
+  </g>
+
+  <!-- 1-hop direct edges from A -->
+  <g stroke="#FF7A3D" stroke-width="2.4">
+    <line x1="72" y1="119" x2="175" y2="74"/>  <!-- A-B -->
+    <line x1="72" y1="119" x2="175" y2="164"/> <!-- A-C -->
+  </g>
+
+  <!-- Source Node A (active) -->
+  <circle cx="72" cy="119" r="24" fill="#FF7A3D" fill-opacity="0.16"/>
+  <circle cx="72" cy="119" r="17" fill="#FF7A3D"/>
+  <text x="72" y="124" text-anchor="middle" fill="#1A0D07" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="14" font-weight="700">A</text>
+
+  <!-- 1-hop Nodes B & C -->
+  <g font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="13" font-weight="600" text-anchor="middle">
+    <circle cx="175" cy="74" r="16" fill="#161920" stroke="#FF7A3D" stroke-width="2"/>
+    <text x="175" y="79" fill="#FF9461">B</text>
+
+    <circle cx="175" cy="164" r="16" fill="#161920" stroke="#FF7A3D" stroke-width="2"/>
+    <text x="175" y="169" fill="#FF9461">C</text>
+  </g>
+
+  <!-- 2-hop Recommended Nodes D & E -->
+  <g font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="13" font-weight="600" text-anchor="middle">
+    <circle cx="300" cy="74" r="16" fill="#161920" stroke="#52C4FF" stroke-width="1.8"/>
+    <text x="300" y="79" fill="#52C4FF">D</text>
+
+    <circle cx="355" cy="164" r="16" fill="#161920" stroke="#52C4FF" stroke-width="1.8"/>
+    <text x="355" y="169" fill="#52C4FF">E</text>
+  </g>
+
+  <!-- Footer annotation -->
+  <text x="18" y="204" fill="#8B93A1" font-family="ui-monospace, 'JetBrains Mono', monospace" font-size="10">GNN / Node2Vec Sample Topology · Active Focus: Node A</text>
+</svg>
