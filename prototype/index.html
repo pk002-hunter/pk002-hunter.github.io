@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piyush Karnatak — Software &amp; AI Systems Engineer</title>
+<link rel="stylesheet" href="./styles.css">
+<script type="module" src="./src/main.js"></script>
+</head>
+<body>
+<header><nav class="wrap" aria-label="Main">
+<a class="brand" href="#home" aria-label="Piyush Karnatak home"><i data-icon="terminal"></i>pk<span>.</span></a>
+<a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a>
+<button id="commands" aria-label="Open command palette"><i data-icon="command"></i><kbd>Ctrl K</kbd></button>
+</nav></header>
+<main class="wrap">
+<section id="home">
+ <div class="intro">
+  <div class="location micro"><i data-icon="pin"></i>Uttarakhand, India</div>
+  <h1>Piyush<br>Karnatak<span>.</span></h1>
+  <p>Software &amp; AI Systems Engineer</p>
+  <div class="actions"><a class="primary" href="#projects">Explore projects <i data-icon="down"></i></a><a class="secondary" id="github" href="https://github.com/pk002-hunter"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></div>
+ </div>
+ <div class="console">
+  <div class="bar"><strong><i data-icon="activity"></i>ALife Swarm</strong><span class="live micro" id="status">Live</span></div>
+  <div class="field">
+   <canvas id="swarm" tabindex="0" aria-label="Browser simulation. Move pointer to steer, click to feed, or use arrow keys and Enter to feed."></canvas>
+   <span class="hint"><i data-icon="pointer"></i>Click to drop food</span>
+  </div>
+  <div class="readings">
+   <div><b>500</b> agents</div><div><b id="fps">—</b> FPS</div><div><b id="tick">—</b> ms/tick</div>
+   <button id="grid" aria-pressed="false" title="Toggle spatial grid" aria-label="Toggle spatial grid" data-icon="grid"></button>
+   <button id="pause" title="Pause simulation" aria-label="Pause simulation" data-icon="pause"></button>
+  </div>
+ </div>
+</section>
+<section id="projects">
+ <div class="heading"><h2>Project inspector</h2><span class="micro">06 projects</span></div>
+ <div class="inspector"><div id="catalog" role="group" aria-label="Select a project"></div><article id="detail" tabindex="-1"></article></div>
+</section>
+<section id="about"><h2>About</h2><div><p>I’m studying Computer Science and Engineering at Graphic Era Hill University in Bhimtal, Uttarakhand. I expect to graduate in 2027.</p><p>As a Project-Based Learning team lead, I guide four-member student teams through system design, code reviews, API integration and ML deployment.</p></div></section>
+</main>
+<footer id="contact" class="wrap"><a id="email" href="mailto:pkarnatak002@gmail.com">pkarnatak002@gmail.com <i data-icon="external"></i></a><a id="linkedin" href="https://www.linkedin.com/in/piyush-karnatak-72a6b2378">LinkedIn <i data-icon="external"></i></a><a href="#home">Back to top ↑</a></footer>
+<dialog aria-label="Command palette">
+ <div class="search"><input type="search" placeholder="Search commands…" aria-label="Search commands" autofocus><button id="close">Esc</button></div>
+ <div id="results"></div>
+</dialog>
+<div id="notice" role="status"></div>
+</body>
+</html>
