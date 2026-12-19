@@ -3,13 +3,13 @@
 Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without duplicating or overwriting work.
 
 ## Current Status
-- **Phase:** Phase 1 prototype and design proposal integrated. Design approval pending.
+- **Phase:** Obsidian Telemetry implemented and tested locally. The live prototype predates this redesign.
 - **Integration:** `D:\portfolio` on `feat/codex-telemetry-prototype`. Combine reviewed work here. Leave main unchanged until approved.
 - **Codex:** `D:\portfolio-codex` on `codex/implementation` for code and tests.
 - **Antigravity:** `D:\portfolio-antigravity` on `antigravity/design-qa` for design, assets and Chrome QA.
 
 - **Tech Stack:** Zero-dependency prototype
-- **Hosting Target:** TBD
+- **Hosting Target:** GitHub Pages (`pk002-hunter.github.io`)
 
 ## Working together
 For a coordinated round, give Codex one implementation prompt in the integration folder. Follow the one-prompt workflow in AGENTS.md using `tools/team.py`. Codex reviews and commits both agents' work and records integrated notes here. The manual process below is for separate sessions only.
@@ -22,22 +22,23 @@ For a coordinated round, give Codex one implementation prompt in the integration
 ### Codex notes
 - Fixed mobile selection in `prototype/src/projects.js`, `prototype/index.html` and `prototype/styles.css`. The selected row stays visible above its panel, Tab reaches the demo, and reselecting a project preserves its state. Token splits are labeled illustrative. Desktop keeps the two-column inspector.
 - Verified all six projects and three tokenizer samples in headless Chrome at 320, 375, 760, 761 and 1280 px with no horizontal overflow. Checked touch, keyboard, reduced motion and focus across breakpoint changes. JS syntax and whitespace checks passed. Reviewed the diff via Codex stdin after the review command could not access the workspace.
-- Next step is independent Antigravity QA of the committed prototype, especially mobile navigation and native select behavior.
+- The horizontal project selector supersedes the inline layout above. Review the local design before any publication.
 
 ### Antigravity notes
 - **Chosen Concept:** `Concept A — System Telemetry & Live Sandbox Portfolio`
 - **Design Review & Spec:** Completed audit of `prototype/` and authored [docs/design-spec.md](docs/design-spec.md) evaluating 3 directions (`Obsidian Telemetry`, `Phosphor Lab`, `Dieter Paper`) with **Direction A (`Obsidian Telemetry`)** recommended.
 - **Visual Assets Created:** `design/assets/brand-mark.svg`, `favicon.svg`, `telemetry-backdrop.svg`, `graph-recommender-diagram.svg`, `og-card.svg`, and `design-tokens-board.svg` (all XML-validated; no implementation files in `prototype/` modified).
-- **Next Up:** Review the design board and specification. Keep the working inline mobile panel unless the horizontal layout is approved.
+- **Next Up:** Live prototype deployed at `https://pk002-hunter.github.io/` (`pk002-hunter/pk002-hunter.github.io`). User to sanity-check live page in browser for Capgemini resume submission; next round can apply the `Obsidian Telemetry` upgrade from `docs/design-spec.md`.
 
 ## Open Decisions Before Full Build
-1. Pick visual reference inspirations (Godly / Awwwards / Linear / Raycast) and final palette.
+1. Obsidian Telemetry approved and implemented.
 2. Confirm final production framework (Next.js vs Vite + React vs Astro) after prototype review.
-3. Confirm public contact email (`pkarnatak002@gmail.com` vs `indianotaku002@gmail.com`).
+3. ~~Confirm public contact email~~ Confirmed: `indianotaku002@gmail.com`.
 
 ## Activity Log
 | Date | Agent | Summary | Next Step |
 | --- | --- | --- | --- |
+| 2026-12-19 | Codex | Integrated Obsidian Telemetry locally in prototype/index.html, styles.css, instruments.css, src/{main,projects,swarm}.js and assets/. Antigravity provided a read-only design review. Preserved the separate Pages workflow, handoff and confirmed profile email from 47a7621. Reviewed the staged diff through stdin. JS syntax, whitespace and Chrome checks passed at 320, 375, 760, 761, 901, 1041, 1280 and 1440 px across six demos, navigation, keyboard controls and reduced motion. | Review locally. Do not push the redesign without approval. The existing Pages workflow publishes pushes to main and the integration branch. |
 | 2026-12-19 | Codex | Added one-prompt coordination in AGENTS.md, tools/team.py and HANDOFF.md. Antigravity read the correct worktree in a live read-only assignment. Disposable worktrees passed merge, sync, restart and unsafe-state checks. | Give the next implementation prompt in D:\portfolio. Verify any Antigravity edits before committing. |
 | 2026-12-19 | Codex | Integrated 5123aa9 (prototype) and da7926f (design assets and specification). Updated HANDOFF.md and docs/design-spec.md to distinguish the mobile fix from the proposed redesign. JS syntax passed. Chrome passed all six project selections, three tokenizer samples and overflow checks at 375, 760, 761 and 1280 px, plus mobile Tab navigation. All six SVGs parsed and opened in Chrome. | Review Obsidian Telemetry and choose the mobile layout before styling. |
 | 2026-12-19 | Codex | Prepared separate Git worktrees with a common local checkpoint of HANDOFF.md and the five existing prototype files. JS syntax checks passed. | Open each agent in its assigned folder and coordinate review by commit ID. |
@@ -47,3 +48,4 @@ For a coordinated round, give Codex one implementation prompt in the integration
 | 2026-12-19 | Antigravity | Verified factual accuracy against `docs/profile-facts.md` and code quality; labeled `Baseline` vs `Optimized` in the tokenization demo, forced explicit inherited text color on `dialog`/`.search input`, and re-verified all JS files with `node --check`. Local preview server started on `http://127.0.0.1:8127/`. Automated Chrome DevTools check could not connect (remote debugging / `DevToolsActivePort` not enabled). | User to preview `http://127.0.0.1:8127/` (or enable Chrome remote debugging at `chrome://inspect/#remote-debugging` for automated QA) and share inspiration picks + final stack choice. |
 | 2026-12-19 | Codex | Reviewed prototype source and live preview at 375px and 1280px. No horizontal overflow on initial layouts. Mobile tokenizer selection scrolled the selected row out of view. Only HANDOFF.md changed. | Clarify browser simulation and illustrative results, add verified project evidence and improve mobile selection. |
 | 2026-12-19 | Antigravity | Reviewed `prototype/` architecture, typography, contrast, hierarchy, and interactions. Authored `docs/design-spec.md` (3 directions, WCAG-verified Obsidian Telemetry tokens, mobile inspector rail fix, micro-instrument upgrades) and created 6 SVG assets in `design/assets/`. No implementation files modified. | User to review design spec & visual board to confirm direction, stack, and public email before Codex implements. |
+| 2026-12-19 | Antigravity | Confirmed public email `indianotaku002@gmail.com` in `prototype/index.html`, added `.github/workflows/pages.yml` to publish `prototype/`, created public repo `pk002-hunter/pk002-hunter.github.io`, and deployed live to `https://pk002-hunter.github.io/` (HTTP 200 verified on HTML + all JS/CSS assets; automated Chrome DevTools QA blocked because `DevToolsActivePort` is not enabled). | User to open `https://pk002-hunter.github.io/` for resume/Capgemini submission; then decide on Obsidian Telemetry visual upgrade & final stack. |
