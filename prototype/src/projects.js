@@ -1,4 +1,5 @@
 import {tokens} from './token-demo.js';
+import {backend,brain,lookup,requestFor} from './api.js';
 
 const projects = [
   ['Swarm','ALife Swarm','Nov 2026','C++17 / SQLite3 / CMake / Linux',
@@ -22,6 +23,9 @@ const projects = [
 ];
 
 const domains=['Simulation','NLP','Monitoring','Explainable ML','Agents','Graphs'];
+const serverLabels=['Champion network · normalized sensors','Live tokenizer · text sent to server',
+  'Synthetic trace · linear forecast','Shapley values · synthetic units',
+  'Read-only source search · rule-based','Sample graph · Adamic–Adar ranking'];
 const shortNames=['ALife Swarm','BPE Tokenizer','Android Monitor','Rent Prediction','First Agent','Network Recommender'];
 
 export function mountProjects(icon) {
@@ -55,7 +59,12 @@ export function mountProjects(icon) {
         <div class="chips">${stack.split(' / ').map(s=>'<span>'+s+'</span>').join('')}</div>
         <ul>${description.split('. ').map(s=>'<li>'+s.replace(/\.$/,'')+'.</li>').join('')}</ul>
         <div class="bay"><div class="heading"><strong>${label}</strong><small>${mount===tokens?'Local demo model':'Interactive browser simulation'}</small></div><div class="demo"></div></div>`;
-      mount(detail.querySelector('.demo'));
+      const demo=detail.querySelector('.demo');
+      if (backend && (i!==0 || backend==='champion')) {
+        detail.querySelector('.bay strong').textContent=serverLabels[i];
+        detail.querySelector('.bay small').textContent='Server demo';
+        (mount===checkpoint?brain:mount===react?lookup:mount)(demo);
+      } else mount(demo);
     };
     button.onkeydown=e=>{
       const target={ArrowRight:i+1,ArrowLeft:i-1,Home:0,End:buttons.length-1};
@@ -87,6 +96,7 @@ function checkpoint(el) {
   render();
 }
 function thermal(el) {
+  const request=requestFor(el);
   const trace=[36,39,37,40,43,45,46,43,42,40,41,44,47,48,46,44,41,39];
   el.innerHTML='<div class="trace">'+trace.map(v=>`<span title="${v} °C" style="height:${(v-30)*5}%"></span>`).join('')+
     [35,43,50].map(v=>`<small style="bottom:${(v-30)*5}%">${v}°</small>`).join('')+
@@ -96,25 +106,34 @@ function thermal(el) {
     const t=slider.valueAsNumber;
     el.style.setProperty('--limit',(t-30)*5+'%');
     el.querySelectorAll('.trace span').forEach((s,i)=>s.classList.toggle('hot',trace[i]>=t));
+    if (backend) return request('thermal',{trace,limit:t},({hot,next})=>{
+      el.querySelector('output').textContent=t+' °C · '+hot+' at or above · Next sample '+next.toFixed(1)+' °C';
+    });
     el.querySelector('output').textContent=t+' °C · '+trace.filter(v=>v>=t).length+' samples at or above threshold';
   };
   slider.oninput();
 }
 
 function rent(el) {
+  const request=requestFor(el);
   const names=['Parking','Furnishing'];
   el.innerHTML=names.map((name,i)=>`<label><input type="checkbox" ${i?'':'checked'}> ${name}<span class="axis"><i></i></span><b></b></label>`).join('')+'<output></output>';
-  el.onchange=()=>{
-    let total=100;
+  function render({base,values}) {
+    let total=base;
     el.querySelectorAll('label').forEach((row,i)=>{
-      const value=row.querySelector('input').checked?[8,15][i]:[-5,-10][i];
+      const value=values[i];
       total+=value;
       const bar=row.querySelector('i');
       bar.className=value<0?'negative':'';
-      bar.style.width=Math.abs(value)*3+'%';
+      bar.style.width=Math.abs(value)*2.5+'%';
       row.querySelector('b').textContent=(value>0?'+':'')+value;
     });
-    el.querySelector('output').textContent='Baseline 100 → Estimate '+total+' units';
+    el.querySelector('output').textContent='Baseline '+base+' → Estimate '+total+' units';
+  }
+  el.onchange=()=>{
+    const [parking,furnished]=Array.from(el.querySelectorAll('input'),input=>input.checked);
+    if (backend) return request('rent',{parking,furnished},render);
+    render({base:100,values:[parking?8:-5,furnished?15:-10]});
   };
   el.onchange();
 }
@@ -134,6 +153,7 @@ function react(el) {
 }
 
 function graph(el) {
+  const request=requestFor(el);
   const points={A:[14,50],B:[40,20],C:[40,80],D:[72,20],E:[86,80]};
   const edges=['AB','AC','BD','CD','CE'];
   const neighbors=id=>edges.filter(e=>e.includes(id)).map(e=>e.replace(id,''));
@@ -145,15 +165,20 @@ function graph(el) {
     b.style.cssText=`left:${x}%;top:${y}%`;
     panel.append(b);
     b.onclick=()=>{
+      if (backend) return request('graph',{id},render);
       const direct=neighbors(id);
       const recommended=[...new Set(direct.flatMap(neighbors))].filter(n=>n!==id&&!direct.includes(n));
+      render({edges,direct,recommended});
+    };
+    function render({edges,direct,recommended,scores}) {
       panel.querySelectorAll('button').forEach(btn=>btn.setAttribute('aria-pressed',btn===b));
       panel.querySelector('svg').innerHTML=edges.map(([a,c])=>{
         const type=[a,c].includes(id)?'direct':(direct.includes(a)&&recommended.includes(c))||(direct.includes(c)&&recommended.includes(a))?'hop':'';
         return `<line class="${type}" x1="${points[a][0]}" y1="${points[a][1]}" x2="${points[c][0]}" y2="${points[c][1]}"/>`;
       }).join('');
-      el.querySelector('output').textContent='Direct: '+direct.join(', ')+' · Two-hop: '+recommended.join(', ');
-    };
+      const ranked=recommended.map(n=>scores?n+' ('+scores[n].toFixed(2)+')':n);
+      el.querySelector('output').textContent='Direct: '+direct.join(', ')+' · Two-hop: '+ranked.join(', ');
+    }
   }
   panel.querySelector('button').click();
 }

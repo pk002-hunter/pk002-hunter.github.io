@@ -1,9 +1,11 @@
 import {train, tokenizer} from './bpe.mjs';
 import {corpus} from './corpus.mjs';
+import {backend,requestFor} from './api.js';
 
 let model;
 export function tokens(el) {
-  model ??= tokenizer(train(corpus));
+  const request=requestFor(el);
+  if (!backend) model ??= tokenizer(train(corpus));
   el.innerHTML = `
     <div class="actions"><button lang="hi">नमस्ते दुनिया</button><button>tokenization</button><button>read_file()</button></div>
     <label for="source-text">Your text</label>
@@ -21,15 +23,21 @@ export function tokens(el) {
       status.textContent='Incomplete Unicode character';
       return;
     }
+    if (backend) return request('tokens',{text},result=>{
+      if (input.value===text) display(text,result);
+    });
     const ids=model.encode(text);
+    display(text,{ids,labels:ids.map(model.label),exact:model.decode(ids)===text});
+  }
+  function display(text,{ids,labels,exact}) {
     const count=new TextEncoder().encode(text).length;
     status.textContent=count+' bytes · '+ids.length+' tokens · '+
-      (model.decode(ids)===text?'Exact reconstruction':'Reconstruction failed');
-    for (const id of ids) {
+      (exact?'Exact reconstruction':'Reconstruction failed');
+    for (const [i,id] of ids.entries()) {
       const chip=document.createElement('mark');
       const number=document.createElement('small');
       number.textContent=id;
-      chip.append(model.label(id),number);
+      chip.append(labels[i],number);
       pieces.append(chip);
     }
   }
