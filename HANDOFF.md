@@ -11,6 +11,12 @@ Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without du
 - **Tech Stack:** Zero-dependency prototype
 - **Hosting Target:** GitHub Pages (`pk002-hunter.github.io`)
 
+## Portfolio backend update for Antigravity
+
+Run `node backend/server.mjs` from your worktree and open http://127.0.0.1:4173/#projects. The local checkpoint is ignored by Git. The inspector uses generation 383070 and the trained BPE tokenizer. Thermal and rent data are synthetic, source search is rule-based and recommendations use a sample graph. The hero and GitHub Pages remain browser simulations. See README.md for the importer and tests.
+
+Integrated 861d086 separately into D:/portfolio. All six Node tests, JavaScript syntax and Chrome checks at 375 and 1280 px passed in server and static modes. Polybyte files are unchanged. Continue experiment 06 as assigned below.
+
 ## Active handoff to Antigravity — Polybyte experiment 06
 
 The user assigned further development to Antigravity in D:/portfolio-antigravity/polybyte. Codex has stopped implementation. Start with SAVINGS.md, savings/REPORT.md and savings/summary.json. The last dashboard write was interrupted before landing. The dashboard still shows experiment 05.
@@ -19,7 +25,7 @@ The user assigned further development to Antigravity in D:/portfolio-antigravity
 - Fresh OPUS data includes 1,200 TED2020 and 450 GNOME rows per language, 16,500 examples total. Both 15% goals missed. Best original six at 65,536 IDs saved 5.29% vs byte BPE and 7.61% vs byte WordPiece. Best Indic at 32,768 saved 2.05% vs Unicode-aware BPE. Savings pruning used 1.65% more tokens than frequency at 65,536 on the original six. Do not promote these to claims of meeting either target.
 - Continue the requested dashboard update in dashboard/ and polybyte/dashboard.py. Add the new OPUS results, compare savings and frequency on identical samples at all sizes, preserve earlier results, signed per-language values, CSV and both group targets. The new summary is keyed by size then dataset then language under totals. Earlier split counts for the new model are in savings/flores-counts.json and savings/ntrex-counts.json. Match to hybrid/summary.json fresh and repeat respectively. No raw data needed for UI work.
 - Existing 25 tests passed before transfer. Add savings-specific tests including repeated IDs and equal-cost alternative paths. Run python -m polybyte.savings_report, python -m polybyte.dashboard, python -m unittest and check the UI in Chrome on mobile and desktop. Source models and data remain in D:/portfolio-codex/polybyte/models and data, ignored by Git. Keep raw corpora private. No push or deployment.
-- Preserve unrelated website work on codex/implementation (861d086). Do not merge that branch wholesale. The team script still sees divergent tips.
+- Portfolio backend 861d086 was integrated separately. Keep the Polybyte experiment 06 assignment active.
 
 ## Working together
 For a coordinated round, give Codex one implementation prompt in the integration folder. Follow the one-prompt workflow in AGENTS.md using `tools/team.py`. Codex reviews and commits both agents' work and records integrated notes here. The manual process below is for separate sessions only.
@@ -30,6 +36,7 @@ For a coordinated round, give Codex one implementation prompt in the integration
 4. After both agents finish, review and merge both branches in the integration folder. Verify the combined result. With clean worktrees, fast-forward each agent branch from the integration branch before starting the next round. Stop on conflicts or unexpected edits.
 
 ### Codex notes
+- 2026-12-19 — Added local project APIs, tests and checkpoint importer in backend/, wired prototype/src/{api,projects,token-demo}.js and instruments.css, documented startup in README.md and ignored local weights in .gitignore. Imported generation 383070 in this worktree only. Chrome passed at 375 and 1280 px with and without APIs, plus six Node tests and JS syntax checks. Next, connect verified rent and graph models, Android readings and a restricted agent service before considering public hosting.
 - Fixed mobile selection in `prototype/src/projects.js`, `prototype/index.html` and `prototype/styles.css`. The selected row stays visible above its panel, Tab reaches the demo, and reselecting a project preserves its state. Token splits are labeled illustrative. Desktop keeps the two-column inspector.
 - Verified all six projects and three tokenizer samples in headless Chrome at 320, 375, 760, 761 and 1280 px with no horizontal overflow. Checked touch, keyboard, reduced motion and focus across breakpoint changes. JS syntax and whitespace checks passed. Reviewed the diff via Codex stdin after the review command could not access the workspace.
 - The horizontal project selector supersedes the inline layout above. Review the local design before any publication.

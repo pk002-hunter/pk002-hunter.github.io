@@ -22,7 +22,9 @@
 .axis{position:relative;flex:1;height:20px;background:linear-gradient(90deg,transparent 49%,var(--soft) 50%,transparent 51%);max-width:65%;margin-left:auto}
 .axis i{position:absolute;top:4px;height:12px;left:50%;background:var(--live)}
 .axis .negative{left:auto;right:50%}
-.demo label b{width:3ch;text-align:right}
+.demo label b{width:5ch;text-align:right}
+.demo output{overflow-wrap:anywhere}
+.demo input[type=search]{flex:1;width:100%;padding:8px;color:var(--ink);background:var(--lift);border:1px solid var(--muted);border-radius:6px;font-size:16px}
 .history{margin-bottom:12px;line-height:2;color:var(--muted)}
 .history div:last-child{color:var(--cyan)}
 .graph{position:relative;max-width:480px;margin:auto;height:170px}
