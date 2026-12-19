@@ -4,7 +4,7 @@ const projects = [
    'Persistence cycle',checkpoint],
   ['Type','Multilingual Tokenization Optimizer for LLMs','May 2026 – Present','Python / PyTorch / Transformers',
    'The subword pipeline reduced fragmentation by 15% across multilingual evaluation datasets while preserving reconstruction fidelity. Benchmarks included BPE and WordPiece.',
-   'Compare sample splits',tokens],
+   'Illustrative token splits',tokens],
   ['Phone','Smart Android Performance Monitor','Feb 2025 – Apr 2025','Python / Flask / Dash / SQLite / ADB',
    'ADB streams CPU, memory and thermal readings over USB or Wi-Fi. Indexed SQLite queries and ARIMA/LSTM forecasts help anticipate thermal throttling and battery bottlenecks.',
    'Synthetic thermal trace',thermal],
@@ -20,23 +20,43 @@ const projects = [
 ];
 
 export function mountProjects(icon) {
-  const list=document.querySelector('#catalog'), detail=document.querySelector('#detail');
+  const list = document.querySelector('#catalog');
+  const detail = document.querySelector('#detail');
+  const stacked = matchMedia('(max-width: 760px)');
+  let selected;
+
+  function positionDetail() {
+    const focused = detail.contains(document.activeElement) && document.activeElement;
+    if (stacked.matches) selected.after(detail);
+    else list.after(detail);
+    if (focused) focused.focus({preventScroll: true});
+  }
+
   projects.forEach(([symbol,name,date,stack,description,title,mount],i)=>{
     const button=document.createElement('button');
+    button.setAttribute('aria-controls', detail.id);
+    button.setAttribute('aria-pressed', 'false');
     button.innerHTML=icon(symbol)+'<span>'+name+'</span>'+icon('right');
     list.append(button);
-    button.onclick=()=>{
-      for(const item of list.children) item.setAttribute('aria-pressed',item===button);
+    function selectProject() {
+      if (selected === button) return;
+      selected?.setAttribute('aria-pressed', 'false');
+      selected = button;
+      button.setAttribute('aria-pressed', 'true');
       detail.innerHTML=`<div class="meta micro">Project / 0${i+1}<time>${date}</time></div>
-        <h3>${name}</h3><div class="stack">${stack}</div><p>${description}</p>
+        <h3 id="project-title">${name}</h3><div class="stack">${stack}</div><p>${description}</p>
         <div class="demo"><div class="meta"><strong>${title}</strong><small>Demo</small></div><div id="instrument"></div></div>`;
       mount(detail.querySelector('#instrument'));
-      if(matchMedia('(max-width:760px)').matches && button===document.activeElement) {
-        detail.focus({preventScroll:true}); detail.scrollIntoView({block:'nearest'});
-      }
+      if (stacked.matches) positionDetail();
+    }
+    button.onclick = () => {
+      selectProject();
+      // Moving the previous panel can shift the new selection above the viewport.
+      if (stacked.matches) button.scrollIntoView({block: 'start'});
     };
+    if (i === 0) selectProject();
   });
-  list.firstChild.click();
+  stacked.addEventListener('change', positionDetail);
 }
 function checkpoint(el) {
   el.innerHTML='<div class="steps">'+'<span></span>'.repeat(5)+'</div><output></output><div class="tools"><button>Advance generation</button><button>Checkpoint</button></div>';
@@ -51,17 +71,31 @@ function checkpoint(el) {
   render();
 }
 function tokens(el) {
-  el.innerHTML='<label>Sample <select><option>नमस्ते</option><option>tokenization</option><option>read_file()</option></select></label><output></output>';
-  const select=el.querySelector('select');
-  select.onchange=()=>{
-    const splits=[['न म स् ते','नम स्ते'],['to ken iz at ion','token ization'],['re ad _ fi le ( )','read _file ()']][select.selectedIndex];
-    const labels=['Baseline','Optimized'];
-    el.querySelector('output').innerHTML=splits.map((s,idx)=>{
-      const parts=s.split(' ');
-      return '<div class="pieces"><span>'+labels[idx]+': '+parts.length+' pieces</span>'+parts.map(t=>'<mark>'+t+'</mark>').join('')+'</div>';
-    }).join('');
-  };
-  select.onchange();
+  const samples = [
+    {lang: 'hi', baseline: 'न म स् ते', optimized: 'नम स्ते'},
+    {lang: 'en', baseline: 'to ken iz at ion', optimized: 'token ization'},
+    {lang: 'en', baseline: 're ad _ fi le ( )', optimized: 'read _file ()'}
+  ];
+  el.innerHTML = '<label>Sample <select id="sample"></select></label><output for="sample" aria-atomic="true"></output>';
+  const select = el.querySelector('select');
+  const output = el.querySelector('output');
+  for (const {lang, baseline} of samples) {
+    const option = new Option(baseline.replaceAll(' ', ''));
+    option.lang = lang;
+    select.add(option);
+  }
+
+  function render() {
+    const {lang, baseline, optimized} = samples[select.selectedIndex];
+    function row(label, split) {
+      const parts = split.split(' ');
+      const marks = parts.map(part => `<mark lang="${lang}">${part}</mark>`).join('');
+      return `<span class="pieces"><span>${label}: ${parts.length} pieces</span>${marks}</span>`;
+    }
+    output.innerHTML = row('Baseline', baseline) + row('Optimized', optimized);
+  }
+  select.onchange = render;
+  render();
 }
 function thermal(el) {
   const trace=[36,39,37,40,43,45,46,43,42,40,41,44,47,48,46,44,41,39];

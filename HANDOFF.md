@@ -18,7 +18,9 @@ Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without du
 4. After both agents finish, review and merge both branches in the integration folder. Verify the combined result. With clean worktrees, fast-forward each agent branch from the integration branch before starting the next round. Stop on conflicts or unexpected edits.
 
 ### Codex notes
-Next up is the mobile tokenizer selection issue from the activity log.
+- Fixed mobile selection in `prototype/src/projects.js`, `prototype/index.html` and `prototype/styles.css`. The selected row stays visible above its panel, Tab reaches the demo, and reselecting a project preserves its state. Token splits are labeled illustrative. Desktop keeps the two-column inspector.
+- Verified all six projects and three tokenizer samples in headless Chrome at 320, 375, 760, 761 and 1280 px with no horizontal overflow. Checked touch, keyboard, reduced motion and focus across breakpoint changes. JS syntax and whitespace checks passed. Reviewed the diff via Codex stdin after the review command could not access the workspace.
+- Next step is independent Antigravity QA of the committed prototype, especially mobile navigation and native select behavior.
 
 ### Antigravity notes
 Next up is Chrome verification of the mobile selection fix and desktop layout.

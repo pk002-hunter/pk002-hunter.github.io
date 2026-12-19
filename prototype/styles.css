@@ -52,11 +52,11 @@ h2{font-size:34px;line-height:1.25;letter-spacing:-.045em;font-weight:600}
 .heading{margin-bottom:28px}
 .heading h2:before{content:"//";font:26px var(--mono);letter-spacing:-4px;margin-right:17px}
 .inspector,#about{display:grid;grid-template-columns:34% minmax(0,1fr);gap:30px}
-#catalog{display:grid;gap:8px;align-content:start}
-#catalog button{min-height:64px;padding:14px 17px;background:var(--panel);text-align:left;justify-content:start;gap:14px;color:#d2d4d9;font-size:15px}
-#catalog svg:last-child{margin-left:auto;width:15px}
-#catalog button[aria-pressed=true]{background:linear-gradient(100deg,#301f17,#1f1815);border-color:#a95229;color:#ff945f}
-article{padding:28px;align-self:start}
+#catalog{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;align-content:start;overflow-wrap:anywhere}
+#catalog > button{min-height:64px;padding:14px 17px;background:var(--panel);text-align:left;justify-content:start;gap:14px;color:#d2d4d9;font-size:15px;scroll-margin-top:12px}
+#catalog > button svg:last-child{margin-left:auto;width:15px}
+#catalog > button[aria-pressed=true]{background:linear-gradient(100deg,#301f17,#1f1815);border-color:#a95229;color:#ff945f}
+article{padding:28px;align-self:start;overflow-wrap:anywhere}
 .meta.micro{color:var(--accent)}
 time{color:var(--muted);letter-spacing:0;text-transform:none}
 h3{margin:16px 0 6px;font-size:28px;line-height:1.2;letter-spacing:-.035em}
@@ -67,12 +67,14 @@ article p,#about p{margin-top:16px;color:#bbbfc6;line-height:1.7}
 .tools,label,.pieces{gap:9px;flex-wrap:wrap}
 label{margin-block:8px}
 input,select{font:inherit;accent-color:var(--accent);min-width:0}
+select{color:inherit;max-width:100%}
 .steps,.trace{display:flex;gap:5px}
 .steps span,.trace span{height:7px;background:#35373e;flex:1;border-radius:2px}
 .trace{height:75px;align-items:end}
 .steps .on,.trace .on{background:var(--accent)}
 output{display:block;color:#e2e3e6;margin:14px 0;overflow-wrap:anywhere}
 .pieces{display:flex;margin-top:8px;align-items:center}
+.pieces > span{flex-basis:100%}
 mark{background:#492a1d;color:#ffc4a5;padding:3px 6px;border-radius:4px}
 #about p:first-child{margin:0}
 footer{gap:30px;flex-wrap:wrap;font-size:15px}
@@ -114,7 +116,10 @@ dialog::backdrop{background:#000a;backdrop-filter:blur(5px)}
  .heading .micro{letter-spacing:0}
  section+section,footer{padding:32px 0}
  .inspector{gap:16px}
- #catalog button{min-height:46px;padding:10px 12px;font-size:14px}
+ #catalog > button{min-height:46px;padding:10px 12px;font-size:14px}
+ #catalog > button[aria-pressed=true] svg:last-child{transform:rotate(90deg)}
+ .demo button,.demo select{min-height:44px}
+ .demo select{font-size:16px}
  article{padding:17px}
  .demo{padding:13px}
  .meta{flex-wrap:wrap}
