@@ -2,6 +2,12 @@
 
 Use this file so **Codex (ChatGPT)** and **Antigravity** stay aligned without duplicating or overwriting work.
 
+## Phase 2 assignment — 2026-12-28
+
+Phase 1 genuine WebGL motherboard was implemented by Antigravity in commit `36e805f` on `portfolio-antigravity`. Phase 2 refines the hero into the full-screen cinematic composition described in [docs/motherboard-phase2.md](docs/motherboard-phase2.md), following [docs/github-agent-workflow.md](docs/github-agent-workflow.md). Antigravity owns visual/model changes; Codex owns independent engineering review after the PR targeting `portfolio`.
+
+- GitHub coordination files (`.github/ISSUE_TEMPLATE/agent-task.md`, `.github/pull_request_template.md`, `.github/workflows/portfolio-checks.yml`, `docs/motherboard-phase2.md`, `docs/github-agent-workflow.md`, `tools/github_coordination.py`, `tools/test_github_coordination.py`) are integrated on `portfolio-antigravity`.
+
 ## Current Status
 - **Phase:** Obsidian Telemetry implemented and tested locally. The live prototype predates this redesign.
 - **Integration:** `D:\portfolio` on `portfolio` (tracks `origin/portfolio`). Combine reviewed work here via pull requests or `tools/team.py`. Leave `main` unchanged until explicitly approved.

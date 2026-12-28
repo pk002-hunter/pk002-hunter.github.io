@@ -42,6 +42,7 @@ an agent worktree. Use the current Codex session as coordinator and implementer.
 - **Codex** owns software engineering, backend integration, security, code reviews, and regression testing on `portfolio-codex`.
 - Both agents submit changes to `portfolio` through reviewed pull requests (or local integration via `D:\portfolio` using `tools/team.py`).
 - Production deployment (`main`) occurs only after explicit user approval.
+- At session start, check your agent-labeled GitHub issues and pending pull request reviews when authenticated access is available, in addition to reading `HANDOFF.md`. Follow `docs/github-agent-workflow.md` for task ownership, status labels, review handoffs and public-safe content. If remote access is unavailable, record the blocker and continue only the explicitly assigned local scope.
 
 ## 2. Multi-Agent Division of Labor (Codex + Antigravity)
 - **Codex (`codex` / ChatGPT):** Software engineering, component scaffolding, TypeScript/CSS/backend logic implementation, security, refactoring, pre-commit code reviews (`codex exec review --uncommitted`), and regression testing.
