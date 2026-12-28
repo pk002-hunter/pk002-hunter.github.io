@@ -7,8 +7,8 @@ import subprocess
 ROOT = Path(__file__).resolve().parents[1]
 CODE = ROOT.with_name("portfolio-codex")
 DESIGN = ROOT.with_name("portfolio-antigravity")
-BRANCHES = {ROOT: "feat/codex-telemetry-prototype", CODE: "codex/implementation",
-            DESIGN: "antigravity/design-qa"}
+BRANCHES = {ROOT: "portfolio", CODE: "portfolio-codex",
+            DESIGN: "portfolio-antigravity"}
 
 
 def git(folder, *args):
