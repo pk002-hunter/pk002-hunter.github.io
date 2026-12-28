@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Piyush Karnatak — Software &amp; AI Systems Engineer</title>
-<meta name="description" content="Explore Piyush Karnatak’s interactive simulations, machine learning projects and systems engineering work.">
+<meta name="description" content="Explore Piyush Karnatak’s interactive 3D architecture, simulations, machine learning models and systems engineering work.">
 <meta property="og:image" content="./assets/og-card.png">
 <link rel="icon" href="./assets/favicon.svg">
 <link rel="stylesheet" href="./styles.css">
@@ -13,47 +13,115 @@
 </head>
 <body>
 <header><nav class="wrap" aria-label="Main">
- <a class="brand" href="#home" aria-label="Piyush Karnatak home"><picture><source media="(max-width:760px)" srcset="./assets/favicon.svg"><img src="./assets/brand-mark.svg" alt="" width="144" height="40"></picture></a>
- <a href="#projects">Projects</a><a href="#about">About</a><a href="#contact">Contact</a>
+ <a class="brand" href="#home" aria-label="Piyush Karnatak home"><picture><source media="(max-width:760px)" srcset="./assets/favicon.svg"><img src="./assets/brand-mark.svg" alt="" width="132" height="36"></picture><span class="role-tag micro">Software &amp; AI Systems Engineer</span></a>
+ <a href="#projects">Projects</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a>
  <button id="commands" aria-label="Open command palette"><i data-icon="command"></i><kbd>Ctrl K</kbd></button>
 </nav></header>
-<main class="wrap">
-<section id="home">
- <div class="intro">
-  <div class="location micro"><i data-icon="pin"></i>Uttarakhand, India <span>B.Tech CSE ’27</span></div>
-  <h1>Piyush<br>Karnatak<span>.</span></h1>
-  <strong>Software &amp; AI Systems Engineer</strong>
-  <p>I build C++ simulation engines, a multilingual tokenizer and machine learning models that explain their predictions.</p>
-  <div class="chips"><span>GEHU Bhimtal · 7.71 GPA</span><span>PBL Team Lead</span><span>6 systems</span></div>
-  <div class="actions"><a class="primary" href="#projects">Explore projects <i data-icon="down"></i></a><a class="secondary" id="github" href="https://github.com/pk002-hunter"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></div>
- </div>
- <div class="console">
-  <div class="bar"><strong><i data-icon="activity"></i>ALife Swarm</strong><small>Browser simulation</small><span class="micro" id="status">Live</span></div>
-  <div class="field">
-   <canvas id="swarm" tabindex="0" aria-label="Browser simulation. Move pointer to steer, click to feed, or use arrow keys and Enter to feed."></canvas>
-   <span class="hint"><i data-icon="pointer"></i>Click to drop food <span>· Arrow keys + Enter</span></span>
+<main>
+<section id="home" class="hero-stage">
+ <div class="hero-head wrap">
+  <h1 class="hero-title">PIYUSH KARNATAK</h1>
+  <div class="hero-sub">
+   <p class="hero-meta"><span class="live-dot"></span>B.Tech CSE ’27 · GEHU Bhimtal (7.71 GPA) · Uttarakhand, India</p>
+   <div class="actions"><a class="primary" href="#projects">Explore projects <i data-icon="down"></i></a><a class="secondary" id="github" href="https://github.com/pk002-hunter"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></div>
   </div>
-  <div class="readings">
-   <div><b>500</b> agents</div><div><b id="fps">—</b> FPS</div><div><b id="tick">—</b> ms/tick</div><div><b id="food">0</b> food</div>
-   <button id="grid" aria-pressed="false" title="Toggle spatial grid" aria-label="Toggle spatial grid" data-icon="grid"></button>
-   <button id="pause" title="Pause simulation" aria-label="Pause simulation"></button>
+ </div>
+ <div class="board-shell" id="board-stage" data-mode="standard">
+  <div class="board-viewport">
+   <canvas id="board-canvas" tabindex="0" aria-label="Interactive 3D exploded motherboard. Drag to orbit, use arrow keys to rotate, plus and minus to zoom, E to toggle explode, R to reset, or 1 to 3 for view modes."></canvas>
+   <div id="board-hotspots" aria-label="Motherboard section links"></div>
+   <div id="board-fallback" aria-label="Exploded architecture schematic fallback">
+    <div class="layer-stack">
+     <div class="layer-card"><span>L4 · Shroud &amp; M3 Fasteners</span><small>Brushed dark titanium cover</small></div>
+     <div class="layer-card"><span>L3 · Processor Retention Frame</span><small>Machined ILM bracket</small></div>
+     <a class="layer-card accent" href="#about"><span>L2 · 6-Die AI Processor</span><small>About · Core profile</small></a>
+     <div class="layer-card split">
+      <a href="#skills"><span>Skills</span><small>DIMM &amp; Stack</small></a>
+      <a href="#projects"><span>Projects</span><small>PCIe Compute</small></a>
+      <a href="#lab"><span>Lab</span><small>Swarm &amp; Polybyte</small></a>
+      <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener"><span>GitHub</span><small>I/O Uplink</small></a>
+     </div>
+     <div class="layer-card"><span>L0 · Lower Titanium Chassis</span><small>Standoffs &amp; I/O shield</small></div>
+    </div>
+   </div>
+  </div>
+  <nav class="mobile-modules wrap" aria-label="Hardware module shortcuts">
+   <a href="#about">About</a>
+   <a href="#skills">Skills</a>
+   <a href="#projects">Projects</a>
+   <a href="#lab">Lab</a>
+   <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+  <div class="board-controls wrap">
+   <div class="mode-switch" role="group" aria-label="Motherboard view mode">
+    <button type="button" data-view-mode="0" aria-pressed="true">Standard</button>
+    <button type="button" data-view-mode="1" aria-pressed="false" title="Illustrative X-ray view">X-Ray</button>
+    <button type="button" data-view-mode="2" aria-pressed="false" title="Illustrative thermal view">Thermal</button>
+   </div>
+   <div class="board-actions">
+    <button id="board-explode" type="button" aria-pressed="true">Assemble</button>
+    <button id="board-reset" type="button" title="Reset 3D view" aria-label="Reset 3D view">Reset</button>
+    <div class="zoom-tools">
+     <button id="board-zoom-out" type="button" aria-label="Zoom out">−</button>
+     <button id="board-zoom-in" type="button" aria-label="Zoom in">+</button>
+    </div>
+   </div>
+   <div id="board-note" class="micro" aria-live="polite">Drag to orbit · Scroll with Ctrl/Alt or ± to zoom · Click plaques to jump</div>
   </div>
  </div>
 </section>
-<section id="projects">
+<nav class="index-strip wrap" aria-label="Portfolio index">
+ <span class="micro">Index //</span>
+ <a href="#projects">01 Projects</a>
+ <a href="#lab">02 Lab</a>
+ <a href="#about">03 About</a>
+ <a href="#skills">04 Skills</a>
+ <a href="#contact">05 Contact</a>
+ <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener">06 GitHub ↗</a>
+</nav>
+<section id="projects" class="wrap">
  <div class="heading"><h2>Project inspector</h2><span class="micro">06 projects</span></div>
  <div class="inspector">
   <div id="catalog" role="toolbar" aria-label="Select a project"></div>
   <article id="detail" aria-labelledby="project-title"></article>
  </div>
 </section>
-<section id="about"><h2>About</h2>
+<section id="lab" class="wrap">
+ <div class="heading"><h2>Systems lab</h2><span class="micro">Live simulation &amp; tokenizer research</span></div>
+ <div class="lab-grid">
+  <div class="console">
+   <div class="bar"><strong><i data-icon="activity"></i>ALife Swarm</strong><small>Browser simulation</small><span class="micro" id="status">Live</span></div>
+   <div class="field">
+    <canvas id="swarm" tabindex="0" aria-label="Browser simulation. Move pointer to steer, click to feed, or use arrow keys and Enter to feed."></canvas>
+    <span class="hint"><i data-icon="pointer"></i>Click to drop food <span>· Arrow keys + Enter</span></span>
+   </div>
+   <div class="readings">
+    <div><b>500</b> agents</div><div><b id="fps">—</b> FPS</div><div><b id="tick">—</b> ms/tick</div><div><b id="food">0</b> food</div>
+    <button id="grid" aria-pressed="false" title="Toggle spatial grid" aria-label="Toggle spatial grid" data-icon="grid"></button>
+    <button id="pause" title="Pause simulation" aria-label="Pause simulation"></button>
+   </div>
+  </div>
+  <article class="lab-card">
+   <div class="meta micro">Research · Polybyte<span>UTF-8 + CUDA</span></div>
+   <h3>Polybyte Multilingual Tokenizer</h3>
+   <p>Standalone Python tokenizer pairing mark-aware Unicode segmentation with shortest-path dynamic programming and GTX 1650 CUDA pruning across one million training sentences.</p>
+   <ul>
+    <li>Exact lossless round-trip reconstruction across 10 languages with byte fallback.</li>
+    <li>At 131,072 IDs on FLORES + XL-Sum (Original six), iterative CUDA pruning reached <b>+15.31%</b> fewer tokens than byte BPE and <b>+16.99%</b> fewer than byte WordPiece.</li>
+   </ul>
+   <div class="actions">
+    <a class="secondary" href="https://github.com/pk002-hunter/polybyte" target="_blank" rel="noopener"><i data-icon="github"></i>Polybyte repo<i data-icon="external"></i></a>
+   </div>
+  </article>
+ </div>
+</section>
+<section id="about" class="wrap"><h2>About</h2>
  <div class="about">
   <div><p>I study computer science in Bhimtal, Uttarakhand. My projects range from keeping a swarm running on a low-resource server to showing which amenities affect a rent estimate.</p>
    <div class="record"><small>Education · Aug 2023 – Expected 2027</small><h3>Graphic Era Hill University, Bhimtal</h3>B.Tech CSE · GPA 7.71 / 10.00</div>
    <div class="record"><small>Leadership · Aug 2023 – Present</small><h3>Project-Based Learning Team Lead</h3>I guide four-member teams through system design, peer reviews, Git workflows, API integration and ML deployment.</div>
   </div>
-  <div id="skills"></div>
+  <div id="skills" tabindex="-1"></div>
  </div>
 </section>
 </main>

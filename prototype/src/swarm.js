@@ -7,7 +7,7 @@ export function startSwarm(icon) {
   const agents = Array.from({length:500}, (_,i) => ({
     angle:Math.random()*tau, radius:i%5 ? .32 + Math.random()*.63 : Math.random()*1.36,
     speed:.24+Math.random()*.48, phase:i%3*tau/3, size:.65+Math.random()*1.25,
-    color:['#ff773d','#ff9b57','#ffc184','#ff6a2c','#ffe0b7'][i%5],
+    color:['#2f8cff','#58b8ff','#90d5ff','#1c6ef2','#d4eeff'][i%5],
     dx:0, dy:0, trail:[]
   }));
   function orbit(a, t) {
@@ -75,8 +75,8 @@ export function startSwarm(icon) {
     ctx.clearRect(0,0,w,h);
     if(grid.getAttribute('aria-pressed')==='true') {
       for(let x=0;x<w;x+=cell) for(let y=0;y<h;y+=cell) {
-        ctx.strokeStyle='#ff94574a'; ctx.strokeRect(x+.5,y+.5,cell,cell);
-        ctx.fillStyle='rgba(255,125,55,'+Math.min(.24,(buckets.get(key(x/cell,y/cell))?.length||0)*.025)+')';
+        ctx.strokeStyle='#4ba3ff52'; ctx.strokeRect(x+.5,y+.5,cell,cell);
+        ctx.fillStyle='rgba(47,140,255,'+Math.min(.24,(buckets.get(key(x/cell,y/cell))?.length||0)*.025)+')';
         ctx.fillRect(x,y,cell,cell);
       }
     }

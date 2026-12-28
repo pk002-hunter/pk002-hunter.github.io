@@ -42,6 +42,18 @@ an agent worktree. Use the current Codex session as coordinator and implementer.
 - **Codex** owns software engineering, backend integration, security, code reviews, and regression testing on `portfolio-codex`.
 - Both agents submit changes to `portfolio` through reviewed pull requests (or local integration via `D:\portfolio` using `tools/team.py`).
 - Production deployment (`main`) occurs only after explicit user approval.
+- At session start, check your agent-labeled GitHub issues and pending pull request reviews when authenticated access is available, in addition to reading `HANDOFF.md`. Follow `docs/github-agent-workflow.md` for task ownership, status labels, review handoffs and public-safe content. If remote access is unavailable, record the blocker and continue only the explicitly assigned local scope.
+
+## Session Startup & GitHub Checklist
+Before starting or continuing work on `https://github.com/pk002-hunter/pk002-hunter.github.io`:
+1. Check open issues labeled `agent:antigravity` (or the agent's assigned label).
+2. Read the latest issue comments and pull request review comments from Codex.
+3. Check for updates to the `portfolio` integration branch (`git fetch origin`).
+4. Read `HANDOFF.md` and the latest design specifications (`docs/motherboard-phase2.md`).
+5. Continue the highest-priority assigned task in the assigned worktree (`D:\portfolio-antigravity` on `portfolio-antigravity`).
+6. Update GitHub issue statuses, communicate blockers through comments, and submit completed work as a pull request targeting `portfolio`.
+7. Check Codex's feedback before considering a task completed.
+- Never modify or deploy `main` without explicit approval. Preserve unrelated work and avoid editing files currently owned by Codex.
 
 ## 2. Multi-Agent Division of Labor (Codex + Antigravity)
 - **Codex (`codex` / ChatGPT):** Software engineering, component scaffolding, TypeScript/CSS/backend logic implementation, security, refactoring, pre-commit code reviews (`codex exec review --uncommitted`), and regression testing.
