@@ -117,7 +117,6 @@ export function parseGLB(base64) {
   const c1Len = view.getUint32(c1Off, true);
   const bin = bytes.buffer.slice(c1Off + 8, c1Off + 8 + c1Len);
 
-  // Build parent lookup to associate each mesh node with its top-level layer group
   const parentOf = new Map();
   for (let i = 0; i < gltf.nodes.length; i++) {
     for (const c of gltf.nodes[i].children || []) parentOf.set(c, i);
@@ -136,7 +135,7 @@ export function parseGLB(base64) {
       const pbr = mat.pbrMetallicRoughness || {};
       primitives.push({
         layer,
-        matName: mat.name || 'mat_titanium',
+        matName: mat.name || 'mat_lid_gunmetal',
         color: (pbr.baseColorFactor || [0.5, 0.5, 0.5]).slice(0, 3),
         metallic: pbr.metallicFactor ?? 0.5,
         roughness: pbr.roughnessFactor ?? 0.4,
@@ -180,17 +179,16 @@ varying vec2 vUv;
 uniform vec3 uCamPos;
 uniform vec3 uColor;
 uniform vec3 uEmissive;
-uniform vec4 uPbr;    // x=matType, y=metallic, z=roughness, w=selected
-uniform vec4 uExtra;  // x=alpha, y=heatBias
+uniform vec4 uPbr;     // x=matType, y=metallic, z=roughness, w=selected
+uniform vec4 uExtra;   // x=alpha, y=heatBias, z=hasTex, w=isWebGL2
 uniform vec3 uCorePos;
 uniform int uViewMode; // 0=standard, 1=xray, 2=thermal
 uniform float uTime;
+uniform sampler2D uTexAlbedo;
+uniform sampler2D uTexNormal;
+uniform sampler2D uTexOrm;
 
 const float PI = 3.14159265;
-
-float hash(vec2 p) {
-  return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
-}
 
 vec3 thermalRamp(float t) {
   t = clamp(t, 0.0, 1.0);
@@ -221,16 +219,16 @@ vec3 F_Schlick(float VdotH, vec3 F0) {
   return F0 + (1.0 - F0) * pow(clamp(1.0 - VdotH, 0.0, 1.0), 5.0);
 }
 
-// Procedural studio reflection environment: twin overhead softboxes + titanium horizon rim + cool floor
+// Neutral upper-left strip softbox, narrow white rear rim, and dark studio cards (no uniform blue wash)
 vec3 sampleStudioEnv(vec3 R, float rough) {
-  float keyBox = smoothstep(0.55, 0.96, dot(R, normalize(vec3(0.55, 0.78, 0.45))));
-  float fillBox = smoothstep(0.60, 0.96, dot(R, normalize(vec3(-0.72, 0.56, -0.32))));
-  float rimStrip = smoothstep(0.70, 0.98, dot(R, normalize(vec3(-0.2, 0.12, -0.95))));
-  vec3 baseSky = mix(vec3(0.03, 0.04, 0.07), vec3(0.14, 0.19, 0.28), smoothstep(-0.3, 0.85, R.y));
-  vec3 env = baseSky + vec3(1.45, 1.50, 1.62) * keyBox * (1.15 - rough * 0.65)
-                     + vec3(0.45, 0.70, 1.15) * fillBox * (1.0 - rough * 0.55)
-                     + vec3(0.28, 0.64, 1.25) * rimStrip * (1.0 - rough * 0.5);
-  return env;
+  float stripUL = smoothstep(0.42, 0.94, dot(R, normalize(vec3(-0.52, 0.78, 0.36))));
+  float rearRim = smoothstep(0.76, 0.98, dot(R, normalize(vec3(0.22, 0.26, -0.94))));
+  float sideFill = smoothstep(0.55, 0.94, dot(R, normalize(vec3(0.78, 0.44, 0.24))));
+  vec3 baseStudio = mix(vec3(0.015, 0.018, 0.024), vec3(0.09, 0.10, 0.12), smoothstep(-0.25, 0.85, R.y));
+  return baseStudio
+       + vec3(1.55, 1.56, 1.60) * stripUL * (1.12 - rough * 0.62)
+       + vec3(0.95, 0.97, 1.02) * rearRim * (1.05 - rough * 0.50)
+       + vec3(0.28, 0.32, 0.38) * sideFill * (0.90 - rough * 0.45);
 }
 
 vec3 pbrLight(vec3 L, vec3 V, vec3 N, vec3 lCol, vec3 albedo, float metallic, float rough, vec3 F0) {
@@ -251,8 +249,8 @@ vec3 pbrLight(vec3 L, vec3 V, vec3 N, vec3 lCol, vec3 albedo, float metallic, fl
 void main() {
   vec3 N = normalize(vNorm);
   vec3 V = normalize(uCamPos - vWorld);
-  float NdotV = max(dot(N, V), 0.0);
-  float fresnel = pow(1.0 - NdotV, 3.0);
+  vec3 T = normalize(cross(N, abs(N.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
+  vec3 B = cross(N, T);
 
   int matType = int(uPbr.x + 0.5);
   float metallic = uPbr.y;
@@ -260,12 +258,27 @@ void main() {
   float selected = uPbr.w;
   float baseAlpha = uExtra.x;
   float heatBias = uExtra.y;
+  float hasTex = uExtra.z;
+  float isGL2 = uExtra.w;
+
+  vec3 texAlb = vec3(1.0);
+  vec3 texOrm = vec3(1.0, 0.5, 0.5);
+  if (hasTex > 0.5) {
+    vec4 rawAlb = texture2D(uTexAlbedo, vUv);
+    texAlb = isGL2 > 0.5 ? rawAlb.rgb : pow(rawAlb.rgb, vec3(2.2));
+    vec3 tn = texture2D(uTexNormal, vUv).xyz * 2.0 - 1.0;
+    N = normalize(N + (T * tn.x + B * tn.y) * 0.28);
+    texOrm = texture2D(uTexOrm, vUv).rgb;
+  }
+
+  float NdotV = max(dot(N, V), 0.0);
+  float fresnel = pow(1.0 - NdotV, 3.0);
 
   if (uViewMode == 1) {
-    vec3 xCol = matType == 5 ? vec3(0.36, 0.86, 1.0) :
-                matType == 3 ? vec3(0.26, 0.72, 1.0) :
+    vec3 xCol = matType == 5 ? vec3(0.24, 0.68, 1.0) :
+                matType == 3 ? vec3(0.20, 0.60, 1.0) :
                 matType == 4 ? vec3(0.88, 0.74, 0.40) :
-                vec3(0.20, 0.56, 0.98);
+                vec3(0.20, 0.52, 0.92);
     float edge = pow(1.0 - NdotV, 1.75);
     float grid = step(0.92, fract(vWorld.x * 6.0)) + step(0.92, fract(vWorld.z * 6.0));
     float a = matType >= 3 ? 0.74 + 0.24 * edge : 0.11 + 0.62 * edge + clamp(grid, 0.0, 1.0) * 0.08;
@@ -285,61 +298,50 @@ void main() {
     return;
   }
 
-  vec3 albedo = uColor;
+  vec3 albedo = uColor * mix(vec3(1.0), texAlb, hasTex * 0.75);
+  float ao = mix(1.0, texOrm.r, hasTex * 0.55);
+  if (hasTex > 0.5) {
+    rough = clamp(rough + (texOrm.g - 0.5) * 0.16, 0.10, 0.90);
+  }
   vec3 glow = uEmissive;
 
-  // Tangent-aligned anisotropic brushed metal micro-grain
-  vec3 T = normalize(cross(N, abs(N.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
-  if (matType == 0) {
-    float streak = hash(vec2(floor(vWorld.x * 240.0), floor(vWorld.z * 28.0 + vWorld.y * 32.0)));
-    float fine = sin(vWorld.x * 110.0 + vWorld.y * 42.0) * 0.035;
-    albedo *= 0.86 + 0.22 * streak + fine;
-    rough = clamp(rough + (streak - 0.5) * 0.08, 0.16, 0.55);
-  } else if (matType == 1) {
-    float weave = sin(vWorld.x * 180.0) * sin(vWorld.z * 180.0);
-    albedo *= 0.92 + 0.10 * weave;
-  } else if (matType == 2) {
-    float grain = hash(vec2(floor(vWorld.z * 200.0), floor(vWorld.x * 26.0)));
-    albedo *= 0.92 + 0.14 * grain;
-  } else if (matType == 3) {
-    float dieGrid = smoothstep(0.91, 1.0, abs(sin(vUv.x * 34.0))) + smoothstep(0.91, 1.0, abs(sin(vUv.y * 34.0)));
-    albedo = mix(vec3(0.04, 0.11, 0.28), vec3(0.24, 0.72, 1.0), fresnel * 0.88);
-    glow += vec3(0.08, 0.28, 0.58) * clamp(dieGrid, 0.0, 1.0);
+  if (matType == 3) {
+    albedo = mix(albedo, vec3(0.08, 0.24, 0.42), fresnel * 0.65);
+    glow += vec3(0.015, 0.08, 0.18) * fresnel;
   } else if (matType == 5) {
-    float waveA = smoothstep(0.52, 1.0, sin(vWorld.x * 8.0 + vWorld.z * 6.0 - uTime * 3.0));
-    glow = mix(vec3(0.14, 0.52, 1.0), vec3(0.54, 0.88, 1.0), waveA) * (1.05 + 0.48 * waveA);
+    float wave = smoothstep(0.60, 1.0, sin(vWorld.x * 8.0 - vWorld.z * 6.0 - uTime * 2.8));
+    glow = mix(vec3(0.02, 0.38, 1.0), vec3(0.32, 0.78, 1.0), wave) * (0.95 + 0.45 * wave);
+    if (selected > 0.01) glow *= 1.45;
   }
 
   vec3 F0 = mix(vec3(0.04), albedo, metallic);
-  vec3 L1 = normalize(vec3(3.4, 5.8, 3.8));
-  vec3 L2 = normalize(vec3(-4.5, 2.6, -3.4));
-  vec3 L3 = normalize(vec3(0.2, 1.8, -4.6));
-  vec3 coreVec = uCorePos + vec3(0.0, 0.08, 0.0) - vWorld;
+  vec3 L1 = normalize(vec3(-3.6, 5.4, 3.4));
+  vec3 L2 = normalize(vec3(4.2, 2.4, -2.8));
+  vec3 L3 = normalize(vec3(0.4, 1.8, -4.8));
+  vec3 coreVec = uCorePos + vec3(0.0, 0.04, 0.0) - vWorld;
   float coreDist = length(coreVec);
   vec3 Lc = coreVec / max(coreDist, 0.001);
-  float coreAtt = exp(-coreDist * 1.12);
+  float coreAtt = exp(-coreDist * 1.45);
 
-  vec3 lit = pbrLight(L1, V, N, vec3(2.55, 2.62, 2.78), albedo, metallic, rough, F0);
-  lit += pbrLight(L2, V, N, vec3(0.75, 1.15, 1.75), albedo, metallic, rough, F0);
-  lit += pbrLight(L3, V, N, vec3(0.45, 0.78, 1.35), albedo, metallic, rough, F0);
-  lit += pbrLight(Lc, V, N, vec3(0.26, 0.70, 1.45) * coreAtt, albedo, metallic, rough, F0);
+  vec3 lit = pbrLight(L1, V, N, vec3(2.45, 2.48, 2.55), albedo, metallic, rough, F0);
+  lit += pbrLight(L2, V, N, vec3(0.82, 0.86, 0.94), albedo, metallic, rough, F0);
+  lit += pbrLight(L3, V, N, vec3(0.68, 0.72, 0.82), albedo, metallic, rough, F0);
+  lit += pbrLight(Lc, V, N, vec3(0.04, 0.42, 1.05) * coreAtt, albedo, metallic, rough, F0);
 
-  // Studio IBL specular reflection + anisotropic streak highlight on brushed metal
   vec3 R = reflect(-V, N);
-  vec3 envSpec = sampleStudioEnv(R, rough) * F_Schlick(NdotV, F0) * mix(0.35, 1.05, metallic) * (1.0 - rough * 0.52);
+  vec3 envSpec = sampleStudioEnv(R, rough) * F_Schlick(NdotV, F0) * mix(0.28, 1.05, metallic) * (1.0 - rough * 0.55);
   if (matType == 0 || matType == 2) {
     vec3 H1 = normalize(L1 + V);
-    float aniso = pow(1.0 - abs(dot(H1, T)), 4.0) * max(dot(N, L1), 0.0);
-    envSpec += albedo * aniso * 0.42;
+    float aniso = pow(1.0 - abs(dot(H1, T)), 4.5) * max(dot(N, L1), 0.0);
+    envSpec += albedo * aniso * 0.36;
   }
-  vec3 amb = albedo * (1.0 - metallic * 0.75) * mix(vec3(0.10, 0.12, 0.16), vec3(0.20, 0.26, 0.36), N.y * 0.5 + 0.5);
-  lit += amb + envSpec + glow;
+  vec3 amb = albedo * (1.0 - metallic * 0.78) * ao * mix(vec3(0.06, 0.07, 0.08), vec3(0.14, 0.16, 0.20), N.y * 0.5 + 0.5);
+  lit += amb + envSpec * ao + glow;
 
   if (selected > 0.01) {
-    lit += vec3(0.24, 0.68, 1.0) * (0.36 + 0.60 * fresnel) * selected;
+    lit += vec3(0.05, 0.48, 1.0) * (0.28 + 0.52 * fresnel) * selected;
   }
 
-  // Filmic ACES-like tone curve to preserve specular crispness without highlight blowouts
   lit = (lit * (2.51 * lit + 0.03)) / (lit * (2.43 * lit + 0.59) + 0.14);
   gl_FragColor = vec4(clamp(lit, 0.0, 1.0), baseAlpha);
 }
@@ -348,10 +350,19 @@ void main() {
 export class WebGLScene {
   constructor(canvas) {
     const opts = { antialias: true, alpha: true, powerPreference: 'high-performance' };
-    const gl = canvas.getContext('webgl2', opts) || canvas.getContext('webgl', opts);
+    const gl2 = canvas.getContext('webgl2', opts);
+    const gl = gl2 || canvas.getContext('webgl', opts);
     if (!gl) throw new Error('WebGL unavailable');
     this.gl = gl;
+    this.isWebGL2 = Boolean(gl2);
     this.canvas = canvas;
+    this.hasTextures = false;
+    this.textures = {};
+    this.#initGL();
+  }
+
+  #initGL() {
+    const gl = this.gl;
     this.program = this.#link(VERT, FRAG);
     this.loc = {
       aPos: gl.getAttribLocation(this.program, 'aPos'),
@@ -367,7 +378,10 @@ export class WebGLScene {
       uExtra: gl.getUniformLocation(this.program, 'uExtra'),
       uCorePos: gl.getUniformLocation(this.program, 'uCorePos'),
       uViewMode: gl.getUniformLocation(this.program, 'uViewMode'),
-      uTime: gl.getUniformLocation(this.program, 'uTime')
+      uTime: gl.getUniformLocation(this.program, 'uTime'),
+      uTexAlbedo: gl.getUniformLocation(this.program, 'uTexAlbedo'),
+      uTexNormal: gl.getUniformLocation(this.program, 'uTexNormal'),
+      uTexOrm: gl.getUniformLocation(this.program, 'uTexOrm')
     };
     gl.enable(gl.DEPTH_TEST);
     gl.enable(gl.CULL_FACE);
@@ -392,6 +406,45 @@ export class WebGLScene {
     gl.linkProgram(p);
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p));
     return p;
+  }
+
+  loadTextures(urls, onReady) {
+    const gl = this.gl;
+    const aniso = gl.getExtension('EXT_texture_filter_anisotropic');
+    const maxAniso = aniso ? Math.min(4, gl.getParameter(aniso.MAX_TEXTURE_MAX_ANISOTROPY_EXT)) : 0;
+    const entries = Object.entries(urls);
+    let loaded = 0;
+    this.hasTextures = false;
+    this.textures = {};
+    for (const [key, url] of entries) {
+      const img = new Image();
+      img.onload = () => {
+        if (gl.isContextLost()) return;
+        const tex = gl.createTexture();
+        gl.bindTexture(gl.TEXTURE_2D, tex);
+        const internalFmt = (key === 'albedo' && this.isWebGL2) ? gl.SRGB8_ALPHA8 : gl.RGBA;
+        gl.texImage2D(gl.TEXTURE_2D, 0, internalFmt, gl.RGBA, gl.UNSIGNED_BYTE, img);
+        gl.generateMipmap(gl.TEXTURE_2D);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.REPEAT);
+        gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.REPEAT);
+        if (aniso && maxAniso > 1) gl.texParameterf(gl.TEXTURE_2D, aniso.TEXTURE_MAX_ANISOTROPY_EXT, maxAniso);
+        this.textures[key] = tex;
+        loaded++;
+        if (loaded === entries.length) {
+          this.hasTextures = true;
+          onReady?.();
+        }
+      };
+      img.src = url;
+    }
+  }
+
+  restore(items, textureUrls, onReady) {
+    this.#initGL();
+    for (const item of items) item.gpu = this.upload(item.raw);
+    if (textureUrls) this.loadTextures(textureUrls, onReady);
   }
 
   upload(mesh) {
@@ -434,6 +487,18 @@ export class WebGLScene {
     gl.uniform1i(this.loc.uViewMode, viewMode);
     gl.uniform1f(this.loc.uTime, time);
 
+    if (this.hasTextures) {
+      gl.activeTexture(gl.TEXTURE0);
+      gl.bindTexture(gl.TEXTURE_2D, this.textures.albedo);
+      gl.uniform1i(this.loc.uTexAlbedo, 0);
+      gl.activeTexture(gl.TEXTURE1);
+      gl.bindTexture(gl.TEXTURE_2D, this.textures.normal);
+      gl.uniform1i(this.loc.uTexNormal, 1);
+      gl.activeTexture(gl.TEXTURE2);
+      gl.bindTexture(gl.TEXTURE_2D, this.textures.orm);
+      gl.uniform1i(this.loc.uTexOrm, 2);
+    }
+
     const xray = viewMode === 1;
     gl.depthMask(!xray);
     const ordered = xray ? [...items].sort((a, b) => (a.matType >= 3 ? 1 : 0) - (b.matType >= 3 ? 1 : 0)) : items;
@@ -447,7 +512,7 @@ export class WebGLScene {
       gl.uniform3fv(this.loc.uColor, item.color);
       gl.uniform3fv(this.loc.uEmissive, item.emissive || [0, 0, 0]);
       gl.uniform4f(this.loc.uPbr, item.matType, item.metallic, item.roughness, item.selected || 0);
-      gl.uniform4f(this.loc.uExtra, item.alpha ?? 1, item.heatBias ?? 0, 0, 0);
+      gl.uniform4f(this.loc.uExtra, item.alpha ?? 1, item.heatBias ?? 0, this.hasTextures ? 1 : 0, this.isWebGL2 ? 1 : 0);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, item.gpu.pos);
       gl.enableVertexAttribArray(this.loc.aPos);
