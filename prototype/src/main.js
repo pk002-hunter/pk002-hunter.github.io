@@ -51,7 +51,8 @@ for (const [title,items] of Object.entries(skills)) {
   $('#skills').insertAdjacentHTML('beforeend', '<h3>'+title+'</h3><div class="chips">'+items.map(s=>'<span>'+s+'</span>').join('')+'</div>');
 }
 const sectionIds = ['#home', '#projects', '#lab', '#about', '#skills', '#contact'];
-const secNum = $('#sec-num'), secFill = $('#sec-fill');
+const sectionNames = ['INTRO', 'PROJECTS', 'LAB', 'ABOUT', 'SKILLS', 'CONTACT'];
+const secNum = $('#sec-num'), secName = $('#sec-name'), secFill = $('#sec-fill');
 function updateNav() {
   const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
   let activeIdx = 0;
@@ -61,6 +62,7 @@ function updateNav() {
   }
   if (bottom) activeIdx = sectionIds.length - 1;
   if (secNum) secNum.textContent = `0${activeIdx + 1} / 0${sectionIds.length}`;
+  if (secName) secName.textContent = sectionNames[activeIdx];
   if (secFill) secFill.style.width = `${((activeIdx + 1) / sectionIds.length) * 100}%`;
 }
 addEventListener('scroll',updateNav,{passive:true});

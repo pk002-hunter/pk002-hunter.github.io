@@ -3,11 +3,11 @@ import { MOTHERBOARD_GLB_BASE64 } from './motherboard-glb.js';
 
 // Anchors match the physical 3D brushed-metal nameplates on the PCB in tools/blender/geometry.py
 const NAMEPLATES = [
-  { id: 'about', label: 'About', role: 'Core Profile', href: '#about', layer: 'pcb', local: [-1.24, 0.34, 0.12], tag: 'traces' },
-  { id: 'skills', label: 'Skills', role: 'Tech Stack', href: '#skills', layer: 'pcb', local: [-0.86, 0.21, 0.78], tag: 'traces' },
-  { id: 'projects', label: 'Projects', role: 'Compute Systems', href: '#projects', layer: 'pcb', local: [0.34, 0.23, 0.90], tag: 'traces' },
-  { id: 'lab', label: 'Lab', role: 'Swarm & Polybyte', href: '#lab', layer: 'pcb', local: [1.12, 0.30, -0.68], tag: 'traces' },
-  { id: 'github', label: 'GitHub', role: 'Source & Repos', href: 'https://github.com/pk002-hunter', external: true, layer: 'pcb', local: [1.18, 0.39, 0.26], tag: 'traces' }
+  { id: 'about', label: 'About', role: 'Core Profile', href: '#about', layer: 'pcb', local: [-1.14, 0.23, -0.24], tag: 'traces' },
+  { id: 'skills', label: 'Skills', role: 'Tech Stack', href: '#skills', layer: 'pcb', local: [-0.96, 0.18, 0.84], tag: 'traces' },
+  { id: 'projects', label: 'Projects', role: 'Compute Systems', href: '#projects', layer: 'pcb', local: [0.06, 0.19, 0.90], tag: 'traces' },
+  { id: 'lab', label: 'Lab', role: 'Swarm & Polybyte', href: '#lab', layer: 'pcb', local: [1.04, 0.21, -0.72], tag: 'traces' },
+  { id: 'github', label: 'GitHub', role: 'Source & Repos', href: 'https://github.com/pk002-hunter', external: true, layer: 'pcb', local: [1.16, 0.21, 0.34], tag: 'traces' }
 ];
 
 const TEX_URLS = {
@@ -16,16 +16,15 @@ const TEX_URLS = {
   orm: './assets/board-orm.png'
 };
 
-// Reversed-yaw exploded pose matching Issue #1 coordinates:
-// front edge rises ~7-9 deg right, PK cover upper-left, open bracket upper-right,
-// 6-die processor lowered onto PCB, lower chassis completely clear above bottom dock.
+// Reference-matched exploded pose: front edge rises up-right, PK cover upper-left overlapping title base,
+// slotted retention bracket upper-right, 6-die ILM core centered, lower chassis with gold pin beds clear above dock.
 const LAYER_POSES = {
-  chassis:   { t: [0.00, -0.68, 0.00], rx: 0,     rz: 0 },
-  pcb:       { t: [0.00, -0.04, 0.00], rx: 0,     rz: 0 },
-  processor: { t: [0.00,  0.10, 0.00], rx: 0,     rz: 0 },
-  retention: { t: [1.56,  0.70, -0.20], rx: 0.02, rz: -0.05 },
-  cover:     { t: [-1.30, 0.78, -0.26], rx: -0.03, rz: 0.05 },
-  fasteners: { t: [-1.32, 0.84, -0.28], rx: -0.03, rz: 0.05 }
+  chassis:   { t: [0.00, -0.68,  0.00], rx:  0.00, ry:  0.00, rz:  0.00 },
+  pcb:       { t: [0.00, -0.02,  0.00], rx:  0.00, ry:  0.00, rz:  0.00 },
+  processor: { t: [0.00,  0.12,  0.00], rx:  0.00, ry:  0.00, rz:  0.00 },
+  retention: { t: [1.66,  0.60, -0.34], rx: -0.06, ry: -0.78, rz:  0.06 },
+  cover:     { t: [-1.28, 0.72, -0.44], rx: -0.02, ry:  0.06, rz:  0.04 },
+  fasteners: { t: [-1.28, 0.72, -0.44], rx: -0.02, ry:  0.06, rz:  0.04 }
 };
 
 const MAT_META = {
@@ -39,12 +38,15 @@ const MAT_META = {
   mat_copper_pipe:      { matType: 4, heatBias: 0.68, tag: 'vrm' },
   mat_trace_blue:       { matType: 5, heatBias: 0.54, tag: 'traces' },
   mat_plaque_metal:     { matType: 0, heatBias: 0.26, tag: 'pcb' },
-  mat_plaque_text:      { matType: 2, heatBias: 0.30, tag: 'pcb' }
+  mat_plaque_text:      { matType: 2, heatBias: 0.30, tag: 'pcb' },
+  mat_plaque_text_dark: { matType: 6, heatBias: 0.28, tag: 'pcb' },
+  mat_hot_plus:         { matType: 7, heatBias: 1.00, tag: 'core' }
 };
 
 function layerMatrix(layer, explode) {
   const p = LAYER_POSES[layer] || LAYER_POSES.pcb;
   let mat = m4.translate(p.t[0] * explode, p.t[1] * explode, p.t[2] * explode);
+  if (p.ry) mat = m4.multiply(mat, m4.rotateY(p.ry * explode));
   if (p.rz) mat = m4.multiply(mat, m4.rotateZ(p.rz * explode));
   if (p.rx) mat = m4.multiply(mat, m4.rotateX(p.rx * explode));
   return mat;
@@ -96,14 +98,14 @@ export function mountMotherboard(root) {
     const w = canvas.clientWidth || innerWidth || 1280;
     const h = canvas.clientHeight || innerHeight || 720;
     const aspect = w / Math.max(1, h);
-    if (w < 520) return 9.0;
-    if (aspect < 1.55) return 7.9;
-    return 7.35;
+    if (w < 520) return 8.2;
+    if (aspect < 1.55) return 6.75;
+    return 6.05;
   };
 
   const defaults = () => ({
-    yaw: -0.48,
-    pitch: 0.46,
+    yaw: -0.35,
+    pitch: 0.42,
     dist: fitDist(),
     explode: 1
   });
@@ -329,7 +331,7 @@ export function mountMotherboard(root) {
         Math.sin(state.pitch) * state.dist + 0.06 * state.explode,
         Math.cos(yaw) * Math.cos(state.pitch) * state.dist
       ];
-      const center = [-0.08 * state.explode, 0.06 * state.explode, 0];
+      const center = [-0.04 * state.explode, -0.03 * state.explode, 0];
       const proj = m4.perspective((33 * Math.PI) / 180, aspect, 0.2, 42);
       const view = m4.lookAt(eye, center, [0, 1, 0]);
       const vp = m4.multiply(proj, view);
@@ -347,7 +349,7 @@ export function mountMotherboard(root) {
         }
       }
 
-      const corePos = layerPoint([0, 0.04, 0], 'processor', state.explode);
+      const corePos = layerPoint([0.31, 0.08, -0.20], 'processor', state.explode);
       scene.drawFrame({ eye, vp, corePos, viewMode, time, items: parts });
       updateHotspots(vp, canvas.clientWidth || 1, canvas.clientHeight || 1);
 
