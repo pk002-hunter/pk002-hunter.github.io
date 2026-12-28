@@ -7,6 +7,18 @@ This workspace is configured for a dual-agent **Codex + Antigravity** workflow.
 - `HANDOFF.md` — Live task state and turn-by-turn handoff log so agents don't step on each other.
 - `docs/profile-facts.md` — Verified bio, education, skills, and project metrics (anti-hallucination source of truth).
 - `.agents/skills/codex-handoff/SKILL.md` — Antigravity workspace skill for delegating tasks and reviews to `codex exec`.
+- `tools/team.py` — Local coordination helper validating the `portfolio`, `portfolio-codex`, and `portfolio-antigravity` worktrees.
+
+## Branch Structure & Coordination
+| Local Worktree | GitHub Branch | Purpose |
+|---|---|---|
+| `D:\portfolio` | `portfolio` | Integration and testing |
+| `D:\portfolio-antigravity` | `portfolio-antigravity` | 3D development, visual design and assets |
+| `D:\portfolio-codex` | `portfolio-codex` | Engineering, backend, security and code review |
+| Production | `main` | Stable deployed portfolio (explicit approval only) |
+
+- Both agents submit reviewed pull requests into `portfolio` (`origin/portfolio`).
+- GitHub Pages (`.github/workflows/pages.yml`) triggers production deployment only on pushes to `main` (or manual `workflow_dispatch`).
 
 ## Quick Commands
 

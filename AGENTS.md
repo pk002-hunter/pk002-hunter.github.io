@@ -29,10 +29,24 @@ an agent worktree. Use the current Codex session as coordinator and implementer.
 - Read `docs/profile-facts.md` before writing any bio, project card, metric, or link. Never fabricate metrics, roles, companies, or skills.
 - Read `HANDOFF.md` at the start of every session and update it when you finish a milestone.
 
+## Branch Structure & Roles
+
+| Local Worktree | GitHub Branch | Purpose |
+|---|---|---|
+| `D:\portfolio` | `portfolio` | Integration and testing |
+| `D:\portfolio-antigravity` | `portfolio-antigravity` | 3D development, visual design and assets |
+| `D:\portfolio-codex` | `portfolio-codex` | Engineering, backend, security and code review |
+| Production | `main` | Stable deployed portfolio (manual/approved only) |
+
+- **Antigravity** owns major 3D development, modelling, lighting, textures, animation, and visual design on `portfolio-antigravity`.
+- **Codex** owns software engineering, backend integration, security, code reviews, and regression testing on `portfolio-codex`.
+- Both agents submit changes to `portfolio` through reviewed pull requests (or local integration via `D:\portfolio` using `tools/team.py`).
+- Production deployment (`main`) occurs only after explicit user approval.
+
 ## 2. Multi-Agent Division of Labor (Codex + Antigravity)
-- **Codex (`codex` / ChatGPT):** Component scaffolding, TypeScript/CSS/logic implementation, refactoring, and pre-commit code reviews (`codex exec review --uncommitted`).
-- **Antigravity (`agy` / Antigravity 2.0):** Architecture planning, visual/SVG/image asset generation, running the local dev server + Chrome visual QA across desktop and mobile viewports, and deployment setup.
-- **Avoid File Collisions:** Never have both agents edit the same file simultaneously. Use clean feature branches or git worktrees (`codex --worktree`), or alternate turns cleanly via `HANDOFF.md`.
+- **Codex (`codex` / ChatGPT):** Software engineering, component scaffolding, TypeScript/CSS/backend logic implementation, security, refactoring, pre-commit code reviews (`codex exec review --uncommitted`), and regression testing.
+- **Antigravity (`agy` / Antigravity 2.0):** Major 3D development (modelling, lighting, textures, animation), architecture planning, visual/SVG/image asset generation, running the local dev server + Chrome visual QA across desktop and mobile viewports, and deployment setup.
+- **Avoid File Collisions:** Never have both agents edit the same file simultaneously. Work in each agent's dedicated worktree/branch (`portfolio-codex` or `portfolio-antigravity`), or alternate turns cleanly via `HANDOFF.md`.
 
 ## 3. Engineering & Design Standards
 - Keep layouts responsive across mobile (`375px`) and desktop (`1280px+`) with zero horizontal overflow.
