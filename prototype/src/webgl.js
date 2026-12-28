@@ -1,4 +1,4 @@
-// Zero-dependency WebGL2 / WebGL1 3D engine and procedural geometry library.
+// Zero-dependency WebGL2 / WebGL1 glTF 2.0 (GLB) parser & Cook-Torrance PBR renderer.
 // Original first-party code authored for Piyush Karnatak's portfolio.
 
 export const v3 = {
@@ -91,158 +91,66 @@ export const m4 = {
   }
 };
 
-// Build flat-shaded/creased triangles with guaranteed outward winding relative to origin or local center.
-function pushFace(pos, norm, uv, a, b, c, center, u0 = [0, 0], u1 = [1, 0], u2 = [1, 1]) {
-  let n = v3.cross(v3.sub(b, a), v3.sub(c, a));
-  const mid = [(a[0] + b[0] + c[0]) / 3, (a[1] + b[1] + c[1]) / 3, (a[2] + b[2] + c[2]) / 3];
-  if (v3.dot(n, v3.sub(mid, center)) < 0) {
-    [b, c] = [c, b];
-    [u1, u2] = [u2, u1];
-    n = v3.scale(n, -1);
+function readAccessor(gltf, bin, accessorIdx) {
+  const acc = gltf.accessors[accessorIdx];
+  const bv = gltf.bufferViews[acc.bufferView];
+  const comps = { SCALAR: 1, VEC2: 2, VEC3: 3, VEC4: 4 }[acc.type];
+  const offset = (bv.byteOffset || 0) + (acc.byteOffset || 0);
+  const count = acc.count * comps;
+  if (acc.componentType === 5126) return new Float32Array(bin, offset, count);
+  if (acc.componentType === 5123) return new Uint16Array(bin, offset, count);
+  if (acc.componentType === 5125) return new Uint32Array(bin, offset, count);
+  throw new Error('Unsupported accessor type');
+}
+
+export function parseGLB(base64) {
+  const raw = atob(base64);
+  const bytes = new Uint8Array(raw.length);
+  for (let i = 0; i < raw.length; i++) bytes[i] = raw.charCodeAt(i);
+  const view = new DataView(bytes.buffer);
+  if (view.getUint32(0, true) !== 0x46546C67 || view.getUint32(4, true) !== 2) {
+    throw new Error('Invalid GLB header');
   }
-  const fn = v3.norm(n);
-  pos.push(...a, ...b, ...c);
-  norm.push(...fn, ...fn, ...fn);
-  uv.push(...u0, ...u1, ...u2);
-}
+  const c0Len = view.getUint32(12, true);
+  const gltf = JSON.parse(new TextDecoder().decode(bytes.subarray(20, 20 + c0Len)));
+  const c1Off = 20 + c0Len;
+  const c1Len = view.getUint32(c1Off, true);
+  const bin = bytes.buffer.slice(c1Off + 8, c1Off + 8 + c1Len);
 
-function pushQuad(pos, norm, uv, a, b, c, d, center, ua = [0,0], ub = [1,0], uc = [1,1], ud = [0,1]) {
-  pushFace(pos, norm, uv, a, b, c, center, ua, ub, uc);
-  pushFace(pos, norm, uv, a, c, d, center, ua, uc, ud);
-}
-
-export function translateMesh(mesh, dx, dy, dz) {
-  const pos = new Float32Array(mesh.pos.length);
-  for (let i = 0; i < mesh.pos.length; i += 3) {
-    pos[i] = mesh.pos[i] + dx;
-    pos[i + 1] = mesh.pos[i + 1] + dy;
-    pos[i + 2] = mesh.pos[i + 2] + dz;
+  // Build parent lookup to associate each mesh node with its top-level layer group
+  const parentOf = new Map();
+  for (let i = 0; i < gltf.nodes.length; i++) {
+    for (const c of gltf.nodes[i].children || []) parentOf.set(c, i);
   }
-  return { pos, norm: new Float32Array(mesh.norm), uv: new Float32Array(mesh.uv) };
-}
 
-export function mergeMeshes(list) {
-  let total = 0;
-  for (const m of list) total += m.pos.length;
-  const pos = new Float32Array(total);
-  const norm = new Float32Array(total);
-  const uv = new Float32Array((total / 3) * 2);
-  let pOff = 0, uOff = 0;
-  for (const m of list) {
-    pos.set(m.pos, pOff);
-    norm.set(m.norm, pOff);
-    uv.set(m.uv, uOff);
-    pOff += m.pos.length;
-    uOff += m.uv.length;
-  }
-  return { pos, norm, uv };
-}
-
-export function beveledBox(w, h, d, b = 0.03) {
-  const hx = w / 2, hy = h / 2, hz = d / 2;
-  const bx = Math.min(b, hx * 0.42), by = Math.min(b, hy * 0.42), bz = Math.min(b, hz * 0.42);
-  const ring = (rx, rz, y) => [
-    [rx - bx, y, rz], [rx, y, rz - bz], [rx, y, -rz + bz], [rx - bx, y, -rz],
-    [-rx + bx, y, -rz], [-rx, y, -rz + bz], [-rx, y, rz - bz], [-rx + bx, y, rz]
-  ];
-  const r0 = ring(hx - bx, hz - bz, -hy);
-  const r1 = ring(hx, hz, -hy + by);
-  const r2 = ring(hx, hz, hy - by);
-  const r3 = ring(hx - bx, hz - bz, hy);
-  const pos = [], norm = [], uv = [], center = [0, 0, 0];
-  const rings = [r0, r1, r2, r3];
-  for (let s = 0; s < 3; s++) {
-    for (let i = 0; i < 8; i++) {
-      const ni = (i + 1) % 8;
-      pushQuad(pos, norm, uv, rings[s][i], rings[s][ni], rings[s + 1][ni], rings[s + 1][i], center);
+  const primitives = [];
+  for (let ni = 0; ni < gltf.nodes.length; ni++) {
+    const node = gltf.nodes[ni];
+    if (node.mesh === undefined) continue;
+    let groupIdx = ni;
+    while (parentOf.has(groupIdx)) groupIdx = parentOf.get(groupIdx);
+    const layer = gltf.nodes[groupIdx]?.name || node.name || 'pcb';
+    const mesh = gltf.meshes[node.mesh];
+    for (const prim of mesh.primitives) {
+      const mat = gltf.materials[prim.material] || {};
+      const pbr = mat.pbrMetallicRoughness || {};
+      primitives.push({
+        layer,
+        matName: mat.name || 'mat_titanium',
+        color: (pbr.baseColorFactor || [0.5, 0.5, 0.5]).slice(0, 3),
+        metallic: pbr.metallicFactor ?? 0.5,
+        roughness: pbr.roughnessFactor ?? 0.4,
+        emissive: mat.emissiveFactor || [0, 0, 0],
+        pos: readAccessor(gltf, bin, prim.attributes.POSITION),
+        norm: readAccessor(gltf, bin, prim.attributes.NORMAL),
+        uv: prim.attributes.TEXCOORD_0 !== undefined
+          ? readAccessor(gltf, bin, prim.attributes.TEXCOORD_0)
+          : new Float32Array((gltf.accessors[prim.attributes.POSITION].count) * 2),
+        indices: readAccessor(gltf, bin, prim.indices)
+      });
     }
   }
-  const bot = [0, -hy, 0], top = [0, hy, 0];
-  for (let i = 0; i < 8; i++) {
-    const ni = (i + 1) % 8;
-    pushFace(pos, norm, uv, bot, r0[ni], r0[i], center, [0.5,0.5], [1,0], [0,1]);
-    pushFace(pos, norm, uv, top, r3[i], r3[ni], center, [0.5,0.5], [0,1], [1,0]);
-  }
-  return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv) };
-}
-
-export function cylinder(rTop, rBot, h, segs = 14) {
-  const hy = h / 2, pos = [], norm = [], uv = [], center = [0, 0, 0];
-  const bot = [0, -hy, 0], top = [0, hy, 0];
-  for (let i = 0; i < segs; i++) {
-    const a0 = (i / segs) * Math.PI * 2;
-    const a1 = ((i + 1) / segs) * Math.PI * 2;
-    const b0 = [Math.cos(a0) * rBot, -hy, Math.sin(a0) * rBot];
-    const b1 = [Math.cos(a1) * rBot, -hy, Math.sin(a1) * rBot];
-    const t0 = [Math.cos(a0) * rTop, hy, Math.sin(a0) * rTop];
-    const t1 = [Math.cos(a1) * rTop, hy, Math.sin(a1) * rTop];
-    pushQuad(pos, norm, uv, b0, b1, t1, t0, center, [i / segs, 0], [(i + 1) / segs, 0], [(i + 1) / segs, 1], [i / segs, 1]);
-    pushFace(pos, norm, uv, bot, b1, b0, center);
-    pushFace(pos, norm, uv, top, t0, t1, center);
-  }
-  return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv) };
-}
-
-export function ringFrame(outerW, outerD, innerW, innerD, h, b = 0.022) {
-  const railW = (outerW - innerW) / 2;
-  const railD = (outerD - innerD) / 2;
-  return mergeMeshes([
-    translateMesh(beveledBox(outerW, h, railD, b), 0, 0, (innerD + railD) / 2),
-    translateMesh(beveledBox(outerW, h, railD, b), 0, 0, -(innerD + railD) / 2),
-    translateMesh(beveledBox(railW, h, innerD + b * 0.4, b), -(innerW + railW) / 2, 0, 0),
-    translateMesh(beveledBox(railW, h, innerD + b * 0.4, b), (innerW + railW) / 2, 0, 0)
-  ]);
-}
-
-export function collarRing(outerR, innerR, h, segs = 14) {
-  const hy = h / 2, pos = [], norm = [], uv = [], center = [0, 0, 0];
-  for (let i = 0; i < segs; i++) {
-    const a0 = (i / segs) * Math.PI * 2;
-    const a1 = ((i + 1) / segs) * Math.PI * 2;
-    const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
-    const ob0 = [c0 * outerR, -hy, s0 * outerR], ob1 = [c1 * outerR, -hy, s1 * outerR];
-    const ot0 = [c0 * outerR, hy, s0 * outerR], ot1 = [c1 * outerR, hy, s1 * outerR];
-    const ib0 = [c0 * innerR, -hy, s0 * innerR], ib1 = [c1 * innerR, -hy, s1 * innerR];
-    const it0 = [c0 * innerR, hy, s0 * innerR], it1 = [c1 * innerR, hy, s1 * innerR];
-    pushQuad(pos, norm, uv, ob0, ob1, ot1, ot0, center);
-    pushQuad(pos, norm, uv, it0, it1, ot1, ot0, [0, hy - 0.1, 0]);
-    pushQuad(pos, norm, uv, ib1, ib0, ob0, ob1, [0, -hy + 0.1, 0]);
-    pushQuad(pos, norm, uv, ib1, ib0, it0, it1, [c0 * outerR * 2, 0, s0 * outerR * 2]);
-  }
-  return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv) };
-}
-
-export function traceTube(points, width = 0.026, height = 0.016) {
-  const parts = [];
-  let dist = 0;
-  const segLens = [];
-  for (let i = 0; i < points.length - 1; i++) {
-    const l = Math.hypot(points[i + 1][0] - points[i][0], points[i + 1][2] - points[i][2]);
-    segLens.push(l);
-    dist += l;
-  }
-  let acc = 0;
-  for (let i = 0; i < points.length - 1; i++) {
-    const p0 = points[i], p1 = points[i + 1], l = segLens[i] || 1;
-    const dx = (p1[0] - p0[0]) / l, dz = (p1[2] - p0[2]) / l;
-    const px = -dz * (width * 0.5), pz = dx * (width * 0.5);
-    const u0 = acc / (dist || 1), u1 = (acc + l) / (dist || 1);
-    acc += l;
-    const y0 = p0[1], y1 = p0[1] + height;
-    const a = [p0[0] - px, y0, p0[2] - pz], b = [p0[0] + px, y0, p0[2] + pz];
-    const c = [p1[0] + px, y0, p1[2] + pz], d = [p1[0] - px, y0, p1[2] - pz];
-    const e = [p0[0] - px, y1, p0[2] - pz], f = [p0[0] + px, y1, p0[2] + pz];
-    const g = [p1[0] + px, y1, p1[2] + pz], h = [p1[0] - px, y1, p1[2] - pz];
-    const mid = [(p0[0] + p1[0]) / 2, (y0 + y1) / 2, (p0[2] + p1[2]) / 2];
-    const pos = [], norm = [], uv = [];
-    pushQuad(pos, norm, uv, e, f, g, h, mid, [u0, 0], [u0, 1], [u1, 1], [u1, 0]);
-    pushQuad(pos, norm, uv, a, b, f, e, mid, [u0, 0], [u0, 1], [u0, 1], [u0, 0]);
-    pushQuad(pos, norm, uv, b, c, g, f, mid, [u0, 0], [u1, 0], [u1, 1], [u0, 1]);
-    pushQuad(pos, norm, uv, c, d, h, g, mid, [u1, 0], [u1, 1], [u1, 1], [u1, 0]);
-    pushQuad(pos, norm, uv, d, a, e, h, mid, [u1, 0], [u0, 0], [u0, 1], [u1, 1]);
-    parts.push({ pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv) });
-  }
-  return mergeMeshes(parts);
+  return primitives;
 }
 
 const VERT = `
@@ -272,10 +180,13 @@ varying vec2 vUv;
 uniform vec3 uCamPos;
 uniform vec3 uColor;
 uniform vec3 uEmissive;
-uniform vec4 uParams; // x=matType, y=selected, z=alpha, w=heatBias
+uniform vec4 uPbr;    // x=matType, y=metallic, z=roughness, w=selected
+uniform vec4 uExtra;  // x=alpha, y=heatBias
 uniform vec3 uCorePos;
 uniform int uViewMode; // 0=standard, 1=xray, 2=thermal
 uniform float uTime;
+
+const float PI = 3.14159265;
 
 float hash(vec2 p) {
   return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453123);
@@ -294,33 +205,76 @@ vec3 thermalRamp(float t) {
   return mix(c3, c4, (t - 0.78) / 0.22);
 }
 
+float D_GGX(float NdotH, float r) {
+  float a = r * r;
+  float a2 = a * a;
+  float d = NdotH * NdotH * (a2 - 1.0) + 1.0;
+  return a2 / max(PI * d * d, 0.0001);
+}
+
+float G_Schlick(float NdotX, float r) {
+  float k = (r + 1.0) * (r + 1.0) / 8.0;
+  return NdotX / max(NdotX * (1.0 - k) + k, 0.0001);
+}
+
+vec3 F_Schlick(float VdotH, vec3 F0) {
+  return F0 + (1.0 - F0) * pow(clamp(1.0 - VdotH, 0.0, 1.0), 5.0);
+}
+
+// Procedural studio reflection environment: twin overhead softboxes + titanium horizon rim + cool floor
+vec3 sampleStudioEnv(vec3 R, float rough) {
+  float keyBox = smoothstep(0.55, 0.96, dot(R, normalize(vec3(0.55, 0.78, 0.45))));
+  float fillBox = smoothstep(0.60, 0.96, dot(R, normalize(vec3(-0.72, 0.56, -0.32))));
+  float rimStrip = smoothstep(0.70, 0.98, dot(R, normalize(vec3(-0.2, 0.12, -0.95))));
+  vec3 baseSky = mix(vec3(0.03, 0.04, 0.07), vec3(0.14, 0.19, 0.28), smoothstep(-0.3, 0.85, R.y));
+  vec3 env = baseSky + vec3(1.45, 1.50, 1.62) * keyBox * (1.15 - rough * 0.65)
+                     + vec3(0.45, 0.70, 1.15) * fillBox * (1.0 - rough * 0.55)
+                     + vec3(0.28, 0.64, 1.25) * rimStrip * (1.0 - rough * 0.5);
+  return env;
+}
+
+vec3 pbrLight(vec3 L, vec3 V, vec3 N, vec3 lCol, vec3 albedo, float metallic, float rough, vec3 F0) {
+  vec3 H = normalize(L + V);
+  float NdotL = max(dot(N, L), 0.0);
+  float NdotV = max(dot(N, V), 0.001);
+  float NdotH = max(dot(N, H), 0.0);
+  float VdotH = max(dot(V, H), 0.0);
+  if (NdotL <= 0.0) return vec3(0.0);
+  float D = D_GGX(NdotH, rough);
+  float G = G_Schlick(NdotV, rough) * G_Schlick(NdotL, rough);
+  vec3 F = F_Schlick(VdotH, F0);
+  vec3 spec = (D * G * F) / max(4.0 * NdotV * NdotL, 0.001);
+  vec3 kD = (1.0 - F) * (1.0 - metallic);
+  return (kD * albedo / PI + spec) * lCol * NdotL;
+}
+
 void main() {
   vec3 N = normalize(vNorm);
   vec3 V = normalize(uCamPos - vWorld);
   float NdotV = max(dot(N, V), 0.0);
   float fresnel = pow(1.0 - NdotV, 3.0);
 
-  int matType = int(uParams.x + 0.5);
-  float selected = uParams.y;
-  float baseAlpha = uParams.z;
-  float heatBias = uParams.w;
+  int matType = int(uPbr.x + 0.5);
+  float metallic = uPbr.y;
+  float rough = clamp(uPbr.z, 0.08, 0.95);
+  float selected = uPbr.w;
+  float baseAlpha = uExtra.x;
+  float heatBias = uExtra.y;
 
   if (uViewMode == 1) {
-    // Illustrative X-ray mode: translucent Fresnel shell revealing internal traces & dies.
-    vec3 xCol = matType == 5 ? vec3(0.35, 0.84, 1.0) :
-                matType == 3 ? vec3(0.24, 0.68, 1.0) :
-                matType == 4 ? vec3(0.85, 0.74, 0.42) :
+    vec3 xCol = matType == 5 ? vec3(0.36, 0.86, 1.0) :
+                matType == 3 ? vec3(0.26, 0.72, 1.0) :
+                matType == 4 ? vec3(0.88, 0.74, 0.40) :
                 vec3(0.20, 0.56, 0.98);
-    float edge = pow(1.0 - NdotV, 1.85);
+    float edge = pow(1.0 - NdotV, 1.75);
     float grid = step(0.92, fract(vWorld.x * 6.0)) + step(0.92, fract(vWorld.z * 6.0));
-    float a = matType >= 3 ? 0.72 + 0.26 * edge : 0.12 + 0.62 * edge + clamp(grid, 0.0, 1.0) * 0.08;
-    vec3 col = xCol * (0.45 + 0.95 * edge) + selected * vec3(0.25, 0.55, 1.0);
+    float a = matType >= 3 ? 0.74 + 0.24 * edge : 0.11 + 0.62 * edge + clamp(grid, 0.0, 1.0) * 0.08;
+    vec3 col = xCol * (0.46 + 0.95 * edge) + selected * vec3(0.25, 0.55, 1.0);
     gl_FragColor = vec4(col, clamp(a, 0.08, 0.96));
     return;
   }
 
   if (uViewMode == 2) {
-    // Illustrative thermal mode: analytical gradient centered on 6-die AI processor & VRMs.
     float dist = length((vWorld - uCorePos) * vec3(0.82, 0.55, 0.82));
     float heat = clamp(exp(-dist * 0.92) * 0.78 + heatBias, 0.0, 1.0);
     float pulse = 0.03 * sin(uTime * 2.2 - dist * 4.0);
@@ -331,95 +285,63 @@ void main() {
     return;
   }
 
-  // Standard Mode: Studio lighting + anisotropic titanium, obsidian PCB, steel, 6-die silicon, gold, electric-blue traces.
-  vec3 L1 = normalize(vec3(3.2, 5.6, 4.0));
-  vec3 L2 = normalize(vec3(-4.6, 2.4, -3.2));
-  vec3 L3 = normalize(vec3(0.4, -3.2, 2.6));
+  vec3 albedo = uColor;
+  vec3 glow = uEmissive;
+
+  // Tangent-aligned anisotropic brushed metal micro-grain
+  vec3 T = normalize(cross(N, abs(N.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
+  if (matType == 0) {
+    float streak = hash(vec2(floor(vWorld.x * 240.0), floor(vWorld.z * 28.0 + vWorld.y * 32.0)));
+    float fine = sin(vWorld.x * 110.0 + vWorld.y * 42.0) * 0.035;
+    albedo *= 0.86 + 0.22 * streak + fine;
+    rough = clamp(rough + (streak - 0.5) * 0.08, 0.16, 0.55);
+  } else if (matType == 1) {
+    float weave = sin(vWorld.x * 180.0) * sin(vWorld.z * 180.0);
+    albedo *= 0.92 + 0.10 * weave;
+  } else if (matType == 2) {
+    float grain = hash(vec2(floor(vWorld.z * 200.0), floor(vWorld.x * 26.0)));
+    albedo *= 0.92 + 0.14 * grain;
+  } else if (matType == 3) {
+    float dieGrid = smoothstep(0.91, 1.0, abs(sin(vUv.x * 34.0))) + smoothstep(0.91, 1.0, abs(sin(vUv.y * 34.0)));
+    albedo = mix(vec3(0.04, 0.11, 0.28), vec3(0.24, 0.72, 1.0), fresnel * 0.88);
+    glow += vec3(0.08, 0.28, 0.58) * clamp(dieGrid, 0.0, 1.0);
+  } else if (matType == 5) {
+    float waveA = smoothstep(0.52, 1.0, sin(vWorld.x * 8.0 + vWorld.z * 6.0 - uTime * 3.0));
+    glow = mix(vec3(0.14, 0.52, 1.0), vec3(0.54, 0.88, 1.0), waveA) * (1.05 + 0.48 * waveA);
+  }
+
+  vec3 F0 = mix(vec3(0.04), albedo, metallic);
+  vec3 L1 = normalize(vec3(3.4, 5.8, 3.8));
+  vec3 L2 = normalize(vec3(-4.5, 2.6, -3.4));
+  vec3 L3 = normalize(vec3(0.2, 1.8, -4.6));
   vec3 coreVec = uCorePos + vec3(0.0, 0.08, 0.0) - vWorld;
   float coreDist = length(coreVec);
   vec3 Lc = coreVec / max(coreDist, 0.001);
-  vec3 H1 = normalize(L1 + V);
-  vec3 H2 = normalize(L2 + V);
-  vec3 Hc = normalize(Lc + V);
+  float coreAtt = exp(-coreDist * 1.12);
 
-  float d1 = max(dot(N, L1), 0.0);
-  float d2 = max(dot(N, L2), 0.0);
-  float d3 = max(dot(N, L3), 0.0);
-  float coreAtt = exp(-coreDist * 1.15);
-  float dc = max(dot(N, Lc), 0.0) * coreAtt;
+  vec3 lit = pbrLight(L1, V, N, vec3(2.55, 2.62, 2.78), albedo, metallic, rough, F0);
+  lit += pbrLight(L2, V, N, vec3(0.75, 1.15, 1.75), albedo, metallic, rough, F0);
+  lit += pbrLight(L3, V, N, vec3(0.45, 0.78, 1.35), albedo, metallic, rough, F0);
+  lit += pbrLight(Lc, V, N, vec3(0.26, 0.70, 1.45) * coreAtt, albedo, metallic, rough, F0);
 
-  vec3 albedo = uColor;
-  float specPow = 48.0;
-  float specAmp = 0.52;
-  vec3 specTint = vec3(0.90, 0.94, 1.0);
-  vec3 glow = uEmissive;
-
-  // Tangent vector along X-Z brushed grain for anisotropic metallic sheen
-  vec3 T = normalize(cross(N, abs(N.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
-  float aniso1 = abs(dot(H1, T));
-  float aniso2 = abs(dot(H2, T));
-
-  if (matType == 0) {
-    // Brushed dark titanium: micro-grain streaks + directional anisotropic highlight.
-    float streak = hash(vec2(floor(vWorld.x * 220.0), floor(vWorld.z * 26.0 + vWorld.y * 34.0)));
-    float fine = sin(vWorld.x * 95.0 + vWorld.y * 40.0) * 0.03;
-    albedo *= 0.88 + 0.16 * streak + fine;
-    specPow = 46.0;
-    specAmp = 0.58 + 0.36 * pow(1.0 - aniso1, 2.0);
-    specTint = vec3(0.84, 0.90, 0.98);
-  } else if (matType == 1) {
-    // Matte obsidian FR4 PCB weave with faint copper sub-sheen.
-    float weave = sin(vWorld.x * 165.0) * sin(vWorld.z * 165.0);
-    albedo *= 0.93 + 0.08 * weave;
-    specPow = 28.0;
-    specAmp = 0.22;
-  } else if (matType == 2) {
-    // Machined brushed steel / chrome retention frame & M3 hardware.
-    float grain = hash(vec2(floor(vWorld.z * 180.0), floor(vWorld.x * 24.0)));
-    albedo *= 0.92 + 0.12 * grain;
-    specPow = 128.0;
-    specAmp = 1.12 + 0.25 * pow(1.0 - aniso2, 2.0);
-  } else if (matType == 3) {
-    // Central 6-die AI silicon with lithography grid and electric-blue thin-film iridescence.
-    float dieGrid = smoothstep(0.91, 1.0, abs(sin(vUv.x * 31.416))) + smoothstep(0.91, 1.0, abs(sin(vUv.y * 31.416)));
-    albedo = mix(vec3(0.04, 0.10, 0.26), vec3(0.24, 0.70, 1.0), fresnel * 0.92);
-    glow += vec3(0.07, 0.25, 0.54) * clamp(dieGrid, 0.0, 1.0);
-    specPow = 160.0;
-    specAmp = 1.25;
-    specTint = vec3(0.58, 0.88, 1.0);
-  } else if (matType == 4) {
-    // Gold / copper pins, standoffs, PCIe contacts and bond pads.
-    specPow = 96.0;
-    specAmp = 1.04;
-    specTint = vec3(1.0, 0.85, 0.52);
-  } else if (matType == 5) {
-    // Electric-blue illuminated circuit traces with crisp traveling signal pulses.
-    float waveA = smoothstep(0.55, 1.0, sin(vUv.x * 14.0 - uTime * 3.0));
-    float waveB = smoothstep(0.75, 1.0, sin(vUv.x * 7.0 + uTime * 1.4));
-    float pulse = max(waveA, waveB * 0.65);
-    glow = mix(vec3(0.14, 0.50, 0.98), vec3(0.56, 0.90, 1.0), pulse) * (0.95 + 0.42 * pulse);
-    albedo = vec3(0.09, 0.32, 0.78);
-    specPow = 64.0;
-    specAmp = 0.45;
+  // Studio IBL specular reflection + anisotropic streak highlight on brushed metal
+  vec3 R = reflect(-V, N);
+  vec3 envSpec = sampleStudioEnv(R, rough) * F_Schlick(NdotV, F0) * mix(0.35, 1.05, metallic) * (1.0 - rough * 0.52);
+  if (matType == 0 || matType == 2) {
+    vec3 H1 = normalize(L1 + V);
+    float aniso = pow(1.0 - abs(dot(H1, T)), 4.0) * max(dot(N, L1), 0.0);
+    envSpec += albedo * aniso * 0.42;
   }
+  vec3 amb = albedo * (1.0 - metallic * 0.75) * mix(vec3(0.10, 0.12, 0.16), vec3(0.20, 0.26, 0.36), N.y * 0.5 + 0.5);
+  lit += amb + envSpec + glow;
 
-  float s1 = pow(max(dot(N, H1), 0.0), specPow) * specAmp;
-  float s2 = pow(max(dot(N, H2), 0.0), specPow * 0.75) * specAmp * 0.55;
-  float sc = pow(max(dot(N, Hc), 0.0), 36.0) * coreAtt * (matType == 1 ? 0.16 : 0.42);
-
-  vec3 studioAmbient = mix(vec3(0.12, 0.14, 0.18), vec3(0.22, 0.28, 0.38), N.y * 0.5 + 0.5);
-  vec3 lit = albedo * (studioAmbient + 0.82 * d1 + 0.28 * d2 + 0.12 * d3);
-  lit += albedo * vec3(0.20, 0.56, 1.0) * dc * 0.62;
-  lit += specTint * s1 + vec3(0.32, 0.68, 1.0) * s2 + vec3(0.28, 0.70, 1.0) * sc;
-  lit += vec3(0.20, 0.58, 1.0) * fresnel * (matType == 1 ? 0.16 : 0.36);
-  lit += glow;
   if (selected > 0.01) {
-    lit += vec3(0.22, 0.64, 1.0) * (0.34 + 0.56 * fresnel) * selected;
+    lit += vec3(0.24, 0.68, 1.0) * (0.36 + 0.60 * fresnel) * selected;
   }
 
-  // Soft filmic shoulder to prevent bright metallic specular clipping
-  lit = lit / (lit * 0.34 + 0.88);
-  gl_FragColor = vec4(lit, baseAlpha);
+  // Filmic ACES-like tone curve to preserve specular crispness without highlight blowouts
+  lit = (lit * (2.51 * lit + 0.03)) / (lit * (2.43 * lit + 0.59) + 0.14);
+  gl_FragColor = vec4(clamp(lit, 0.0, 1.0), baseAlpha);
 }
 `;
 
@@ -441,7 +363,8 @@ export class WebGLScene {
       uCamPos: gl.getUniformLocation(this.program, 'uCamPos'),
       uColor: gl.getUniformLocation(this.program, 'uColor'),
       uEmissive: gl.getUniformLocation(this.program, 'uEmissive'),
-      uParams: gl.getUniformLocation(this.program, 'uParams'),
+      uPbr: gl.getUniformLocation(this.program, 'uPbr'),
+      uExtra: gl.getUniformLocation(this.program, 'uExtra'),
       uCorePos: gl.getUniformLocation(this.program, 'uCorePos'),
       uViewMode: gl.getUniformLocation(this.program, 'uViewMode'),
       uTime: gl.getUniformLocation(this.program, 'uTime')
@@ -473,17 +396,19 @@ export class WebGLScene {
 
   upload(mesh) {
     const gl = this.gl;
-    const makeBuf = (data) => {
+    const makeBuf = (target, data) => {
       const b = gl.createBuffer();
-      gl.bindBuffer(gl.ARRAY_BUFFER, b);
-      gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+      gl.bindBuffer(target, b);
+      gl.bufferData(target, data, gl.STATIC_DRAW);
       return b;
     };
     return {
-      pos: makeBuf(mesh.pos),
-      norm: makeBuf(mesh.norm),
-      uv: makeBuf(mesh.uv),
-      count: mesh.pos.length / 3
+      pos: makeBuf(gl.ARRAY_BUFFER, mesh.pos),
+      norm: makeBuf(gl.ARRAY_BUFFER, mesh.norm),
+      uv: makeBuf(gl.ARRAY_BUFFER, mesh.uv),
+      idx: makeBuf(gl.ELEMENT_ARRAY_BUFFER, mesh.indices),
+      idxType: mesh.indices instanceof Uint32Array ? gl.UNSIGNED_INT : gl.UNSIGNED_SHORT,
+      count: mesh.indices.length
     };
   }
 
@@ -521,7 +446,8 @@ export class WebGLScene {
       gl.uniformMatrix3fv(this.loc.uNormalMat, false, nmat);
       gl.uniform3fv(this.loc.uColor, item.color);
       gl.uniform3fv(this.loc.uEmissive, item.emissive || [0, 0, 0]);
-      gl.uniform4f(this.loc.uParams, item.matType, item.selected || 0, item.alpha ?? 1, item.heatBias ?? 0);
+      gl.uniform4f(this.loc.uPbr, item.matType, item.metallic, item.roughness, item.selected || 0);
+      gl.uniform4f(this.loc.uExtra, item.alpha ?? 1, item.heatBias ?? 0, 0, 0);
 
       gl.bindBuffer(gl.ARRAY_BUFFER, item.gpu.pos);
       gl.enableVertexAttribArray(this.loc.aPos);
@@ -535,7 +461,8 @@ export class WebGLScene {
       gl.enableVertexAttribArray(this.loc.aUv);
       gl.vertexAttribPointer(this.loc.aUv, 2, gl.FLOAT, false, 0, 0);
 
-      gl.drawArrays(gl.TRIANGLES, 0, item.gpu.count);
+      gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, item.gpu.idx);
+      gl.drawElements(gl.TRIANGLES, item.gpu.count, item.gpu.idxType, 0);
     }
     gl.depthMask(true);
   }
