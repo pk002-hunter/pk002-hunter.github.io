@@ -1,40 +1,45 @@
 import { WebGLScene, parseGLB, m4 } from './webgl.js';
 import { MOTHERBOARD_GLB_BASE64 } from './motherboard-glb.js';
 
-const HOTSPOTS = [
-  { id: 'about', code: '01', label: 'About', role: '6-Die AI Core', href: '#about', layer: 'processor', local: [0, 0.14, 0], tag: 'core', offset: [-225, -42] },
-  { id: 'skills', code: '02', label: 'Skills', role: 'DIMM & NVMe', href: '#skills', layer: 'pcb', local: [1.18, 0.34, 0.12], tag: 'memory', offset: [135, 18] },
-  { id: 'projects', code: '03', label: 'Projects', role: 'PCIe Compute', href: '#projects', layer: 'pcb', local: [0.02, 0.14, 1.02], tag: 'pcie', offset: [-32, 86] },
-  { id: 'lab', code: '04', label: 'Lab', role: 'Swarm & Polybyte', href: '#lab', layer: 'pcb', local: [1.24, 0.24, -0.94], tag: 'lab', offset: [130, -48] },
-  { id: 'github', code: '05', label: 'GitHub', role: 'I/O Uplink', href: 'https://github.com/pk002-hunter', external: true, layer: 'pcb', local: [-1.52, 0.24, -0.78], tag: 'io', offset: [-148, 38] }
+// Anchors match the physical 3D brushed-metal nameplates on the PCB in tools/blender/geometry.py
+const NAMEPLATES = [
+  { id: 'about', label: 'About', role: 'Core Profile', href: '#about', layer: 'pcb', local: [-1.24, 0.34, 0.12], tag: 'traces' },
+  { id: 'skills', label: 'Skills', role: 'Tech Stack', href: '#skills', layer: 'pcb', local: [-0.86, 0.21, 0.78], tag: 'traces' },
+  { id: 'projects', label: 'Projects', role: 'Compute Systems', href: '#projects', layer: 'pcb', local: [0.34, 0.23, 0.90], tag: 'traces' },
+  { id: 'lab', label: 'Lab', role: 'Swarm & Polybyte', href: '#lab', layer: 'pcb', local: [1.12, 0.30, -0.68], tag: 'traces' },
+  { id: 'github', label: 'GitHub', role: 'Source & Repos', href: 'https://github.com/pk002-hunter', external: true, layer: 'pcb', local: [1.18, 0.39, 0.26], tag: 'traces' }
 ];
 
-const VIEW_NOTES = [
-  'Drag to orbit · Scroll with Ctrl/Alt or ± to zoom · Click plaques to jump',
-  'Illustrative X-ray mode · Exposes internal BGA pins, dies and multi-layer routing',
-  'Illustrative thermal mode · Analytical heat gradient around 6-die core and VRMs'
-];
+const TEX_URLS = {
+  albedo: './assets/board-albedo.png',
+  normal: './assets/board-normal.png',
+  orm: './assets/board-orm.png'
+};
 
-// Asymmetric exploded pose keeps cover/fasteners (upper-left), retention (upper-right),
-// 6-die processor (center), PCB and lower chassis unobstructed at once.
+// Reversed-yaw exploded pose matching Issue #1 coordinates:
+// front edge rises ~7-9 deg right, PK cover upper-left, open bracket upper-right,
+// 6-die processor lowered onto PCB, lower chassis completely clear above bottom dock.
 const LAYER_POSES = {
-  chassis:   { t: [0.16, -0.76, 0.22], rx: 0,     rz: 0 },
-  pcb:       { t: [0.00, -0.10, 0.02], rx: 0,     rz: 0 },
-  processor: { t: [0.00,  0.38, 0.00], rx: 0,     rz: 0 },
-  retention: { t: [1.30,  0.76, -0.26], rx: 0.03, rz: -0.05 },
-  cover:     { t: [-1.38, 0.94, -0.44], rx: -0.04, rz: 0.06 },
-  fasteners: { t: [-1.38, 0.94, -0.44], rx: -0.04, rz: 0.06 }
+  chassis:   { t: [0.00, -0.68, 0.00], rx: 0,     rz: 0 },
+  pcb:       { t: [0.00, -0.04, 0.00], rx: 0,     rz: 0 },
+  processor: { t: [0.00,  0.10, 0.00], rx: 0,     rz: 0 },
+  retention: { t: [1.56,  0.70, -0.20], rx: 0.02, rz: -0.05 },
+  cover:     { t: [-1.30, 0.78, -0.26], rx: -0.03, rz: 0.05 },
+  fasteners: { t: [-1.32, 0.84, -0.28], rx: -0.03, rz: 0.05 }
 };
 
 const MAT_META = {
-  mat_titanium:      { matType: 0, heatBias: 0.24, tag: 'cover' },
-  mat_titanium_dark: { matType: 0, heatBias: 0.14, tag: 'chassis' },
-  mat_pcb:           { matType: 1, heatBias: 0.30, tag: 'pcb' },
-  mat_steel:         { matType: 2, heatBias: 0.36, tag: 'core' },
-  mat_silicon:       { matType: 3, heatBias: 1.00, tag: 'core' },
-  mat_gold:          { matType: 4, heatBias: 0.42, tag: 'core' },
-  mat_copper:        { matType: 4, heatBias: 0.68, tag: 'vrm' },
-  mat_trace:         { matType: 5, heatBias: 0.56, tag: 'traces' }
+  mat_lid_gunmetal:     { matType: 0, heatBias: 0.20, tag: 'cover' },
+  mat_chassis_titanium: { matType: 0, heatBias: 0.12, tag: 'chassis' },
+  mat_retention_silver: { matType: 2, heatBias: 0.34, tag: 'retention' },
+  mat_fastener_steel:   { matType: 2, heatBias: 0.32, tag: 'fasteners' },
+  mat_pcb_mask:         { matType: 1, heatBias: 0.28, tag: 'pcb' },
+  mat_silicon_die:      { matType: 3, heatBias: 1.00, tag: 'core' },
+  mat_gold_contact:     { matType: 4, heatBias: 0.42, tag: 'core' },
+  mat_copper_pipe:      { matType: 4, heatBias: 0.68, tag: 'vrm' },
+  mat_trace_blue:       { matType: 5, heatBias: 0.54, tag: 'traces' },
+  mat_plaque_metal:     { matType: 0, heatBias: 0.26, tag: 'pcb' },
+  mat_plaque_text:      { matType: 2, heatBias: 0.30, tag: 'pcb' }
 };
 
 function layerMatrix(layer, explode) {
@@ -53,11 +58,8 @@ export function mountMotherboard(root) {
   const canvas = root.querySelector('#board-canvas');
   const overlay = root.querySelector('#board-hotspots');
   const note = root.querySelector('#board-note');
-  const explodeBtn = root.querySelector('#board-explode');
-  const resetBtn = root.querySelector('#board-reset');
-  const zoomInBtn = root.querySelector('#board-zoom-in');
-  const zoomOutBtn = root.querySelector('#board-zoom-out');
-  const modeButtons = [...root.querySelectorAll('[data-view-mode]')];
+  const stageRoot = root.closest('.hero-stage') || document;
+  const modeButtons = [...stageRoot.querySelectorAll('[data-view-mode]')];
   const motion = matchMedia('(prefers-reduced-motion: reduce)');
 
   let scene;
@@ -65,32 +67,44 @@ export function mountMotherboard(root) {
   let contextLost = false;
   try {
     scene = new WebGLScene(canvas);
-    parts = parseGLB(MOTHERBOARD_GLB_BASE64).map(prim => {
-      const meta = MAT_META[prim.matName] || MAT_META.mat_titanium;
+    parts = parseGLB(MOTHERBOARD_GLB_BASE64).map(raw => {
+      const meta = MAT_META[raw.matName] || MAT_META.mat_lid_gunmetal;
       return {
-        layer: prim.layer,
-        tag: prim.layer === 'processor' ? 'core' : prim.layer === 'retention' ? 'core' : meta.tag,
-        gpu: scene.upload(prim),
-        color: prim.color,
-        metallic: prim.metallic,
-        roughness: prim.roughness,
-        emissive: prim.emissive,
+        raw,
+        layer: raw.layer,
+        tag: raw.layer === 'processor' ? 'core' : meta.tag,
+        gpu: scene.upload(raw),
+        color: raw.color,
+        metallic: raw.metallic,
+        roughness: raw.roughness,
+        emissive: raw.emissive,
         matType: meta.matType,
-        heatBias: prim.layer === 'processor' ? Math.max(meta.heatBias, 0.78) : meta.heatBias,
-        alpha: 1
+        heatBias: raw.layer === 'processor' ? Math.max(meta.heatBias, 0.78) : meta.heatBias,
+        alpha: 1,
+        model: m4.identity(),
+        selected: 0
       };
     });
   } catch {
     contextLost = true;
     root.dataset.fallback = 'true';
-    note.textContent = '3D schematic fallback active (WebGL unavailable) · Select any module below';
+    if (note) note.textContent = '3D schematic fallback active · Select any module below';
     return;
   }
 
+  const fitDist = () => {
+    const w = canvas.clientWidth || innerWidth || 1280;
+    const h = canvas.clientHeight || innerHeight || 720;
+    const aspect = w / Math.max(1, h);
+    if (w < 520) return 9.0;
+    if (aspect < 1.55) return 7.9;
+    return 7.35;
+  };
+
   const defaults = () => ({
-    yaw: 0.54,
-    pitch: 0.44,
-    dist: canvas.clientWidth < 520 ? 8.35 : 5.75,
+    yaw: -0.48,
+    pitch: 0.46,
+    dist: fitDist(),
     explode: 1
   });
 
@@ -105,36 +119,27 @@ export function mountMotherboard(root) {
   let dirty = true;
   let inViewport = true;
   let raf = 0;
+  let userOrbited = false;
+  let lastExplode = -1;
+  let lastSelectedTag = undefined;
 
-  // Orthogonal PCB-trace SVG leader lines connecting 3D module anchors to chamfered hardware plaques
-  const svgNS = 'http://www.w3.org/2000/svg';
-  const lineSvg = document.createElementNS(svgNS, 'svg');
-  lineSvg.setAttribute('class', 'hs-lines');
-  lineSvg.setAttribute('aria-hidden', 'true');
-  overlay.append(lineSvg);
-
-  const hotspotEls = HOTSPOTS.map(item => {
-    const poly = document.createElementNS(svgNS, 'polyline');
-    lineSvg.append(poly);
-    const dot = document.createElementNS(svgNS, 'circle');
-    dot.setAttribute('r', '3.4');
-    lineSvg.append(dot);
-
+  const hotspotEls = NAMEPLATES.map(item => {
     const a = document.createElement('a');
-    a.className = 'hotspot plaque';
+    a.className = 'plate-hit';
     a.href = item.href;
     if (item.external) {
       a.target = '_blank';
       a.rel = 'noopener';
     }
     a.dataset.tag = item.tag;
-    a.innerHTML = `<span class="hs-code">${item.code}</span><span class="hs-dot"></span><span class="hs-text"><b>${item.label}</b><small>${item.role}</small></span>`;
+    a.setAttribute('aria-label', `${item.label} — ${item.role}`);
+    a.innerHTML = `<span>${item.label}</span>`;
     a.onpointerenter = () => { activeTag = item.tag; markDirty(); };
     a.onpointerleave = () => { activeTag = null; markDirty(); };
     a.onfocus = () => { activeTag = item.tag; markDirty(); };
     a.onblur = () => { activeTag = null; markDirty(); };
     overlay.append(a);
-    return { item, el: a, poly, dot, anchor: [0, 0], screen: [0, 0], half: [72, 16] };
+    return { item, el: a, screen: [0, 0], lastX: -999, lastY: -999 };
   });
 
   function markDirty() {
@@ -142,10 +147,14 @@ export function mountMotherboard(root) {
     startLoop();
   }
 
+  scene.loadTextures(TEX_URLS, markDirty);
+
   function setViewMode(mode) {
     viewMode = mode;
-    modeButtons.forEach((btn, i) => btn.setAttribute('aria-pressed', i === mode));
-    note.textContent = VIEW_NOTES[mode];
+    modeButtons.forEach(btn => {
+      const m = Number(btn.dataset.viewMode);
+      btn.setAttribute('aria-pressed', m === mode);
+    });
     root.dataset.mode = ['standard', 'xray', 'thermal'][mode];
     markDirty();
   }
@@ -153,12 +162,11 @@ export function mountMotherboard(root) {
   function setExplode(val) {
     target.explode = val;
     if (motion.matches) state.explode = val;
-    explodeBtn.setAttribute('aria-pressed', val > 0.5);
-    explodeBtn.textContent = val > 0.5 ? 'Assemble' : 'Explode';
     markDirty();
   }
 
   function resetView() {
+    userOrbited = false;
     const d = defaults();
     target.yaw = d.yaw;
     target.pitch = d.pitch;
@@ -168,11 +176,10 @@ export function mountMotherboard(root) {
     markDirty();
   }
 
-  modeButtons.forEach((btn, i) => (btn.onclick = () => setViewMode(i)));
-  explodeBtn.onclick = () => setExplode(target.explode > 0.5 ? 0 : 1);
-  resetBtn.onclick = resetView;
-  zoomInBtn.onclick = () => { target.dist = Math.max(3.6, target.dist - 0.55); markDirty(); };
-  zoomOutBtn.onclick = () => { target.dist = Math.min(10.5, target.dist + 0.55); markDirty(); };
+  modeButtons.forEach(btn => {
+    const m = Number(btn.dataset.viewMode);
+    btn.onclick = () => setViewMode(viewMode === m ? 0 : m);
+  });
 
   canvas.onpointerdown = e => {
     const isTouch = e.pointerType === 'touch';
@@ -185,14 +192,15 @@ export function mountMotherboard(root) {
       const dx = e.clientX - pointerDown.x;
       const dy = e.clientY - pointerDown.y;
       if (Math.hypot(dx, dy) > 5) moved = true;
-      // On touch, let vertical drags scroll the page via touch-action: pan-y; horizontal drags orbit yaw.
       if (pointerDown.type === 'touch') {
         if (Math.abs(dx) > Math.abs(dy) * 0.9 && Math.abs(dx) > 4) {
+          userOrbited = true;
           target.yaw = pointerDown.yaw - dx * 0.008;
           markDirty();
         }
         return;
       }
+      userOrbited = true;
       target.yaw = pointerDown.yaw - dx * 0.0075;
       target.pitch = Math.max(0.20, Math.min(1.30, pointerDown.pitch + dy * 0.0065));
       markDirty();
@@ -201,9 +209,9 @@ export function mountMotherboard(root) {
     if (overlay.offsetParent === null) return;
     const rect = canvas.getBoundingClientRect();
     const px = e.clientX - rect.left, py = e.clientY - rect.top;
-    let nearest = null, best = 42;
+    let nearest = null, best = 48;
     for (const h of hotspotEls) {
-      const d = Math.hypot(px - h.anchor[0], py - h.anchor[1]);
+      const d = Math.hypot(px - h.screen[0], py - h.screen[1]);
       if (d < best) { best = d; nearest = h.item.tag; }
     }
     if (nearest !== activeTag) { activeTag = nearest; markDirty(); }
@@ -212,9 +220,9 @@ export function mountMotherboard(root) {
     if (pointerDown && !moved) {
       const rect = canvas.getBoundingClientRect();
       const px = e.clientX - rect.left, py = e.clientY - rect.top;
-      let hit = null, best = 44;
+      let hit = null, best = 48;
       for (const h of hotspotEls) {
-        const d = Math.hypot(px - h.anchor[0], py - h.anchor[1]);
+        const d = Math.hypot(px - h.screen[0], py - h.screen[1]);
         if (d < best) { best = d; hit = h; }
       }
       if (hit) hit.el.click();
@@ -224,23 +232,23 @@ export function mountMotherboard(root) {
   canvas.onpointercancel = () => { pointerDown = null; };
   canvas.onpointerleave = () => { if (!pointerDown && activeTag) { activeTag = null; markDirty(); } };
 
-  // Only zoom on wheel when Ctrl/Alt is held so normal page scroll is never hijacked.
+  // Wheel zoom only when Ctrl/Alt is held so normal page scroll is never hijacked.
   canvas.addEventListener('wheel', e => {
     if (!e.ctrlKey && !e.altKey) return;
     e.preventDefault();
-    target.dist = Math.max(3.6, Math.min(10.5, target.dist + Math.sign(e.deltaY) * 0.45));
+    target.dist = Math.max(4.0, Math.min(12.0, target.dist + Math.sign(e.deltaY) * 0.45));
     markDirty();
   }, { passive: false });
 
   canvas.onkeydown = e => {
     const k = e.key;
-    if (k === 'ArrowLeft') { e.preventDefault(); target.yaw += 0.14; }
-    else if (k === 'ArrowRight') { e.preventDefault(); target.yaw -= 0.14; }
-    else if (k === 'ArrowUp') { e.preventDefault(); target.pitch = Math.min(1.30, target.pitch + 0.1); }
-    else if (k === 'ArrowDown') { e.preventDefault(); target.pitch = Math.max(0.20, target.pitch - 0.1); }
-    else if (k === '+' || k === '=') { e.preventDefault(); zoomInBtn.click(); return; }
-    else if (k === '-' || k === '_') { e.preventDefault(); zoomOutBtn.click(); return; }
-    else if (k === ' ' || k.toLowerCase() === 'e') { e.preventDefault(); explodeBtn.click(); return; }
+    if (k === 'ArrowLeft') { e.preventDefault(); userOrbited = true; target.yaw += 0.14; }
+    else if (k === 'ArrowRight') { e.preventDefault(); userOrbited = true; target.yaw -= 0.14; }
+    else if (k === 'ArrowUp') { e.preventDefault(); userOrbited = true; target.pitch = Math.min(1.30, target.pitch + 0.1); }
+    else if (k === 'ArrowDown') { e.preventDefault(); userOrbited = true; target.pitch = Math.max(0.20, target.pitch - 0.1); }
+    else if (k === '+' || k === '=') { e.preventDefault(); target.dist = Math.max(4.0, target.dist - 0.55); }
+    else if (k === '-' || k === '_') { e.preventDefault(); target.dist = Math.min(12.0, target.dist + 0.55); }
+    else if (k === ' ' || k.toLowerCase() === 'e') { e.preventDefault(); setExplode(target.explode > 0.5 ? 0 : 1); return; }
     else if (k.toLowerCase() === 'r') { e.preventDefault(); resetView(); return; }
     else if (k === '1' || k === '2' || k === '3') { e.preventDefault(); setViewMode(Number(k) - 1); return; }
     else return;
@@ -253,67 +261,38 @@ export function mountMotherboard(root) {
     cancelAnimationFrame(raf);
     raf = 0;
     root.dataset.fallback = 'true';
-    note.textContent = 'WebGL context lost · Showing schematic navigation fallback';
+  });
+
+  canvas.addEventListener('webglcontextrestored', () => {
+    try {
+      scene.restore(parts, TEX_URLS, markDirty);
+      contextLost = false;
+      delete root.dataset.fallback;
+      lastExplode = -1;
+      markDirty();
+    } catch {
+      contextLost = true;
+      root.dataset.fallback = 'true';
+    }
   });
 
   function updateHotspots(vp, cw, ch) {
     if (overlay.offsetParent === null) return;
-    const topSafe = cw >= 860 ? 22 : 14;
-    const bottomSafe = 18;
-    lineSvg.setAttribute('viewBox', `0 0 ${cw} ${ch}`);
     for (const h of hotspotEls) {
       const world = layerPoint(h.item.local, h.item.layer, state.explode);
       const ndc = m4.transform(vp, world);
-      const ax = (ndc[0] * 0.5 + 0.5) * cw;
-      const ay = (0.5 - ndc[1] * 0.5) * ch;
-      h.anchor = [ax, ay];
-      const scale = cw < 1000 ? 0.78 : 1;
-      const ox = scale * (h.item.offset?.[0] || 0);
-      const oy = scale * (h.item.offset?.[1] || 0);
-      const halfW = (h.el.offsetWidth || 140) / 2 + 8;
-      const halfH = (h.el.offsetHeight || 32) / 2 + 6;
-      h.half = [halfW, halfH];
-      h.screen = [
-        Math.max(halfW + 12, Math.min(cw - halfW - 12, ax + ox)),
-        Math.max(topSafe + halfH, Math.min(ch - bottomSafe - halfH, ay + oy))
-      ];
-    }
-    for (let pass = 0; pass < 4; pass++) {
-      for (let i = 0; i < hotspotEls.length; i++) {
-        for (let j = i + 1; j < hotspotEls.length; j++) {
-          const a = hotspotEls[i], b = hotspotEls[j];
-          const dx = b.screen[0] - a.screen[0], dy = b.screen[1] - a.screen[1];
-          const ox = a.half[0] + b.half[0] - Math.abs(dx);
-          const oy = a.half[1] + b.half[1] - Math.abs(dy);
-          if (ox > 0 && oy > 0) {
-            if (oy <= ox) {
-              const push = (dy >= 0 ? 1 : -1) * oy * 0.52;
-              a.screen[1] = Math.max(topSafe + a.half[1], Math.min(ch - bottomSafe - a.half[1], a.screen[1] - push));
-              b.screen[1] = Math.max(topSafe + b.half[1], Math.min(ch - bottomSafe - b.half[1], b.screen[1] + push));
-            } else {
-              const push = (dx >= 0 ? 1 : -1) * ox * 0.52;
-              a.screen[0] = Math.max(a.half[0] + 12, Math.min(cw - a.half[0] - 12, a.screen[0] - push));
-              b.screen[0] = Math.max(b.half[0] + 12, Math.min(cw - b.half[0] - 12, b.screen[0] + push));
-            }
-          }
-        }
+      const sx = (ndc[0] * 0.5 + 0.5) * cw;
+      const sy = (0.5 - ndc[1] * 0.5) * ch;
+      h.screen = [sx, sy];
+      const rx = Math.round(sx * 2) * 0.5;
+      const ry = Math.round(sy * 2) * 0.5;
+      if (Math.abs(rx - h.lastX) >= 0.5 || Math.abs(ry - h.lastY) >= 0.5) {
+        h.lastX = rx;
+        h.lastY = ry;
+        h.el.style.transform = `translate(${rx}px, ${ry}px) translate(-50%, -50%)`;
       }
-    }
-    for (const h of hotspotEls) {
-      h.el.style.transform = `translate(${h.screen[0]}px, ${h.screen[1]}px) translate(-50%, -50%)`;
       const isActive = activeTag === h.item.tag;
       h.el.classList.toggle('active', isActive);
-      // 45-degree PCB-trace elbow connector between 3D anchor and hardware plaque
-      const [ax, ay] = h.anchor;
-      const [sx, sy] = h.screen;
-      const elbow = Math.min(Math.abs(sx - ax), Math.abs(sy - ay)) * 0.55;
-      const ex = ax + Math.sign(sx - ax) * elbow;
-      const ey = ay + Math.sign(sy - ay) * elbow;
-      h.poly.setAttribute('points', `${ax.toFixed(1)},${ay.toFixed(1)} ${ex.toFixed(1)},${ey.toFixed(1)} ${sx.toFixed(1)},${sy.toFixed(1)}`);
-      h.poly.classList.toggle('active', isActive);
-      h.dot.setAttribute('cx', ax.toFixed(1));
-      h.dot.setAttribute('cy', ay.toFixed(1));
-      h.dot.classList.toggle('active', isActive);
     }
   }
 
@@ -321,6 +300,7 @@ export function mountMotherboard(root) {
     raf = 0;
     if (contextLost || document.hidden || !inViewport) return;
 
+    const t0 = performance.now();
     const dt = Math.min(0.05, (now - last) / 1000);
     last = now;
     const reduced = motion.matches;
@@ -341,35 +321,44 @@ export function mountMotherboard(root) {
     if (!reduced || dirty || !settled) {
       dirty = false;
       const aspect = scene.resize();
-      const sway = reduced || pointerDown ? 0 : Math.sin(time * 0.42) * 0.035;
+      // Restrained studio sway only when not interacting; zero sway when reduced motion
+      const sway = (reduced || pointerDown || userOrbited) ? 0 : Math.sin(time * 0.36) * 0.018;
       const yaw = state.yaw + sway;
       const eye = [
         Math.sin(yaw) * Math.cos(state.pitch) * state.dist,
-        Math.sin(state.pitch) * state.dist + 0.14 * state.explode,
+        Math.sin(state.pitch) * state.dist + 0.06 * state.explode,
         Math.cos(yaw) * Math.cos(state.pitch) * state.dist
       ];
-      const center = [0, 0.05 * state.explode, 0];
-      const proj = m4.perspective((34 * Math.PI) / 180, aspect, 0.2, 42);
+      const center = [-0.08 * state.explode, 0.06 * state.explode, 0];
+      const proj = m4.perspective((33 * Math.PI) / 180, aspect, 0.2, 42);
       const view = m4.lookAt(eye, center, [0, 1, 0]);
       const vp = m4.multiply(proj, view);
 
-      const mats = {};
-      for (const name of Object.keys(LAYER_POSES)) {
-        mats[name] = layerMatrix(name, state.explode);
+      if (Math.abs(state.explode - lastExplode) > 0.0005 || lastSelectedTag !== activeTag) {
+        lastExplode = state.explode;
+        lastSelectedTag = activeTag;
+        const mats = {};
+        for (const name of Object.keys(LAYER_POSES)) {
+          mats[name] = layerMatrix(name, state.explode);
+        }
+        for (const p of parts) {
+          p.model = mats[p.layer];
+          p.selected = activeTag && p.tag === activeTag ? 1 : 0;
+        }
       }
 
-      const items = parts.map(part => ({
-        ...part,
-        model: mats[part.layer],
-        selected: activeTag && part.tag === activeTag ? 1 : 0
-      }));
-
-      const corePos = layerPoint([0, 0.06, 0], 'processor', state.explode);
-      scene.drawFrame({ eye, vp, corePos, viewMode, time, items });
+      const corePos = layerPoint([0, 0.04, 0], 'processor', state.explode);
+      scene.drawFrame({ eye, vp, corePos, viewMode, time, items: parts });
       updateHotspots(vp, canvas.clientWidth || 1, canvas.clientHeight || 1);
+
+      window.__boardStats = {
+        frameMs: +(performance.now() - t0).toFixed(2),
+        dpr: Math.min(devicePixelRatio || 1, 2),
+        primitives: parts.length,
+        hasTextures: scene.hasTextures
+      };
     }
 
-    // Demand-driven scheduling: in reduced-motion mode, stop RAF once settled until next interaction.
     if ((!reduced || !settled) && !document.hidden && inViewport && !contextLost) {
       raf = requestAnimationFrame(renderFrame);
     }
@@ -383,7 +372,7 @@ export function mountMotherboard(root) {
 
   new ResizeObserver(() => {
     if (contextLost) return;
-    target.dist = canvas.clientWidth < 520 ? Math.max(target.dist, 8.35) : target.dist;
+    if (!userOrbited) target.dist = fitDist();
     markDirty();
   }).observe(canvas);
 
@@ -407,7 +396,10 @@ export function mountMotherboard(root) {
 
   return {
     setMode: setViewMode,
-    toggleExplode: () => explodeBtn.click(),
-    reset: resetView
+    toggleExplode: () => { setExplode(target.explode > 0.5 ? 0 : 1); },
+    zoomIn: () => { target.dist = Math.max(4.0, target.dist - 0.55); markDirty(); },
+    zoomOut: () => { target.dist = Math.min(12.0, target.dist + 0.55); markDirty(); },
+    reset: resetView,
+    getState: () => ({ explode: target.explode, viewMode, contextLost })
   };
 }

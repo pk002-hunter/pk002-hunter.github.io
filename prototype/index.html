@@ -7,77 +7,78 @@
 <meta name="description" content="Explore Piyush Karnatak’s interactive 3D architecture, simulations, machine learning models and systems engineering work.">
 <meta property="og:image" content="./assets/og-card.png">
 <link rel="icon" href="./assets/favicon.svg">
+<link rel="stylesheet" href="./fonts.css">
 <link rel="stylesheet" href="./styles.css">
 <link rel="stylesheet" href="./instruments.css">
 <script type="module" src="./src/main.js"></script>
 </head>
 <body>
-<header><nav class="wrap" aria-label="Main">
- <a class="brand" href="#home" aria-label="Piyush Karnatak home"><picture><source media="(max-width:760px)" srcset="./assets/favicon.svg"><img src="./assets/brand-mark.svg" alt="" width="132" height="36"></picture><span class="role-tag micro">Software &amp; AI Systems Engineer</span></a>
- <a href="#projects">Projects</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a>
- <button id="commands" aria-label="Open command palette"><i data-icon="command"></i><kbd>Ctrl K</kbd></button>
+<header class="site-header"><nav aria-label="Main">
+ <a class="brand" href="#home" aria-label="Piyush Karnatak home">
+  <span class="pk-mono" aria-hidden="true">PK</span>
+  <span class="hdr-sep" aria-hidden="true"></span>
+  <span class="role-tag">Software &amp; AI Systems Engineer</span>
+ </a>
+ <div class="hdr-links">
+  <a href="#index-nav">Index <span aria-hidden="true">↗</span></a>
+  <a href="#contact">Contact <span aria-hidden="true">↗</span></a>
+ </div>
 </nav></header>
 <main>
 <section id="home" class="hero-stage">
- <div class="hero-head wrap">
-  <h1 class="hero-title">PIYUSH KARNATAK</h1>
-  <div class="hero-sub">
-   <p class="hero-meta"><span class="live-dot"></span>B.Tech CSE ’27 · GEHU Bhimtal (7.71 GPA) · Uttarakhand, India</p>
-   <div class="actions"><a class="primary" href="#projects">Explore projects <i data-icon="down"></i></a><a class="secondary" id="github" href="https://github.com/pk002-hunter"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></div>
-  </div>
- </div>
+ <h1 class="hero-title" id="hero-title">PIYUSH KARNATAK</h1>
  <div class="board-shell" id="board-stage" data-mode="standard">
-  <div class="board-viewport">
-   <canvas id="board-canvas" tabindex="0" aria-label="Interactive 3D exploded motherboard. Drag to orbit, use arrow keys to rotate, plus and minus to zoom, E to toggle explode, R to reset, or 1 to 3 for view modes."></canvas>
-   <div id="board-hotspots" aria-label="Motherboard section links"></div>
-   <div id="board-fallback" aria-label="Exploded architecture schematic fallback">
-    <div class="layer-stack">
-     <div class="layer-card"><span>L4 · Shroud &amp; M3 Fasteners</span><small>Brushed dark titanium cover</small></div>
-     <div class="layer-card"><span>L3 · Processor Retention Frame</span><small>Machined ILM bracket</small></div>
-     <a class="layer-card accent" href="#about"><span>L2 · 6-Die AI Processor</span><small>About · Core profile</small></a>
-     <div class="layer-card split">
-      <a href="#skills"><span>Skills</span><small>DIMM &amp; Stack</small></a>
-      <a href="#projects"><span>Projects</span><small>PCIe Compute</small></a>
-      <a href="#lab"><span>Lab</span><small>Swarm &amp; Polybyte</small></a>
-      <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener"><span>GitHub</span><small>I/O Uplink</small></a>
-     </div>
-     <div class="layer-card"><span>L0 · Lower Titanium Chassis</span><small>Standoffs &amp; I/O shield</small></div>
+  <canvas id="board-canvas" tabindex="0" aria-label="Interactive 3D exploded motherboard. Drag to orbit, use arrow keys to rotate, plus and minus to zoom, E to toggle explode, R to reset, or 1 to 3 for view modes."></canvas>
+  <div id="board-hotspots" aria-label="Motherboard module navigation"></div>
+  <div id="board-fallback" aria-label="Exploded architecture schematic fallback">
+   <div class="layer-stack">
+    <div class="layer-card"><span>L4 · Gunmetal PK Cover &amp; M3 Screws</span><small>Stepped titanium shroud</small></div>
+    <div class="layer-card"><span>L3 · Processor Retention Frame</span><small>Machined silver ILM bracket</small></div>
+    <a class="layer-card accent" href="#about"><span>L2 · 6-Die AI Processor</span><small>About · Core profile</small></a>
+    <div class="layer-card split">
+     <a href="#skills"><span>Skills</span><small>DIMM &amp; Stack</small></a>
+     <a href="#projects"><span>Projects</span><small>PCIe Compute</small></a>
+     <a href="#lab"><span>Lab</span><small>Swarm &amp; Polybyte</small></a>
+     <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener"><span>GitHub</span><small>I/O Uplink</small></a>
     </div>
+    <div class="layer-card"><span>L0 · Lower Titanium Chassis</span><small>Standoffs &amp; I/O shield</small></div>
    </div>
   </div>
-  <nav class="mobile-modules wrap" aria-label="Hardware module shortcuts">
-   <a href="#about">About</a>
-   <a href="#skills">Skills</a>
-   <a href="#projects">Projects</a>
-   <a href="#lab">Lab</a>
-   <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener">GitHub ↗</a>
-  </nav>
-  <div class="board-controls wrap">
-   <div class="mode-switch" role="group" aria-label="Motherboard view mode">
-    <button type="button" data-view-mode="0" aria-pressed="true">Standard</button>
+ </div>
+ <nav class="mobile-modules" aria-label="Hardware module shortcuts">
+  <a href="#about">About</a>
+  <a href="#skills">Skills</a>
+  <a href="#projects">Projects</a>
+  <a href="#lab">Lab</a>
+  <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener">GitHub ↗</a>
+ </nav>
+ <div class="hero-dock">
+  <div class="dock-progress" aria-label="Section progress">
+   <span id="sec-num">01 / 06</span>
+   <span class="progress-track" aria-hidden="true"><i id="sec-fill"></i></span>
+  </div>
+  <div class="dock-hints" aria-hidden="true">
+   <span><i data-icon="down"></i>Scroll to explore</span>
+   <span class="dock-sep">|</span>
+   <span><i data-icon="activity"></i>Drag to rotate</span>
+  </div>
+  <div class="dock-tools">
+   <div class="mode-switch" role="group" aria-label="Motherboard illustrative view mode">
     <button type="button" data-view-mode="1" aria-pressed="false" title="Illustrative X-ray view">X-Ray</button>
     <button type="button" data-view-mode="2" aria-pressed="false" title="Illustrative thermal view">Thermal</button>
    </div>
-   <div class="board-actions">
-    <button id="board-explode" type="button" aria-pressed="true">Assemble</button>
-    <button id="board-reset" type="button" title="Reset 3D view" aria-label="Reset 3D view">Reset</button>
-    <div class="zoom-tools">
-     <button id="board-zoom-out" type="button" aria-label="Zoom out">−</button>
-     <button id="board-zoom-in" type="button" aria-label="Zoom in">+</button>
-    </div>
-   </div>
-   <div id="board-note" class="micro" aria-live="polite">Drag to orbit · Scroll with Ctrl/Alt or ± to zoom · Click plaques to jump</div>
+   <button id="commands" type="button" aria-label="Open command palette and 3D controls"><i data-icon="terminal"></i></button>
   </div>
  </div>
 </section>
-<nav class="index-strip wrap" aria-label="Portfolio index">
+<nav id="index-nav" class="index-strip wrap" aria-label="Portfolio index">
  <span class="micro">Index //</span>
  <a href="#projects">01 Projects</a>
  <a href="#lab">02 Lab</a>
  <a href="#about">03 About</a>
  <a href="#skills">04 Skills</a>
  <a href="#contact">05 Contact</a>
- <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener">06 GitHub ↗</a>
+ <a id="github" href="https://github.com/pk002-hunter" target="_blank" rel="noopener">06 GitHub ↗</a>
 </nav>
 <section id="projects" class="wrap">
  <div class="heading"><h2>Project inspector</h2><span class="micro">06 projects</span></div>

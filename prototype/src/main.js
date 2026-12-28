@@ -23,6 +23,24 @@ startSwarm(icon);
 mountProjects(icon);
 
 const $ = selector => document.querySelector(selector);
+const heroTitle = $('#hero-title');
+function fitHeroTitle() {
+  if (!heroTitle) return;
+  if (innerWidth <= 760) {
+    heroTitle.style.fontSize = '';
+    return;
+  }
+  heroTitle.style.fontSize = '100px';
+  const measured = heroTitle.getBoundingClientRect().width;
+  if (measured > 0) {
+    const targetW = innerWidth * 0.955;
+    const fitted = Math.max(40, Math.min(260, (100 * targetW) / measured));
+    heroTitle.style.fontSize = `${fitted.toFixed(1)}px`;
+  }
+}
+if (document.fonts?.ready) document.fonts.ready.then(fitHeroTitle);
+addEventListener('resize', fitHeroTitle);
+fitHeroTitle();
 const skills = {
   Languages: ['Python','C++17','Java','JavaScript','SQL'],
   'Systems & Backend': ['Flask','Dash','REST APIs','SQLite3 (WAL)','CMake','Linux/Bash','systemd','ADB'],
@@ -32,16 +50,18 @@ const skills = {
 for (const [title,items] of Object.entries(skills)) {
   $('#skills').insertAdjacentHTML('beforeend', '<h3>'+title+'</h3><div class="chips">'+items.map(s=>'<span>'+s+'</span>').join('')+'</div>');
 }
-const anchors = [...document.querySelectorAll('header nav a:not(.brand)')];
+const sectionIds = ['#home', '#projects', '#lab', '#about', '#skills', '#contact'];
+const secNum = $('#sec-num'), secFill = $('#sec-fill');
 function updateNav() {
   const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const visible = anchors.filter(a=>$(a.hash).getBoundingClientRect().top <= 110).at(-1);
-  const atAbout = location.hash==='#about' && $('#about').getBoundingClientRect().top>=75;
-  const active = bottom && !atAbout ? anchors.at(-1) : visible;
-  for (const a of anchors) {
-    if (a===active) a.setAttribute('aria-current','location');
-    else a.removeAttribute('aria-current');
+  let activeIdx = 0;
+  for (let i = 0; i < sectionIds.length; i++) {
+    const el = $(sectionIds[i]);
+    if (el && el.getBoundingClientRect().top <= innerHeight * 0.45) activeIdx = i;
   }
+  if (bottom) activeIdx = sectionIds.length - 1;
+  if (secNum) secNum.textContent = `0${activeIdx + 1} / 0${sectionIds.length}`;
+  if (secFill) secFill.style.width = `${((activeIdx + 1) / sectionIds.length) * 100}%`;
 }
 addEventListener('scroll',updateNav,{passive:true});
 addEventListener('resize',updateNav);
@@ -49,7 +69,8 @@ addEventListener('hashchange',updateNav);
 updateNav();
 
 const dialog=$('dialog'), search=$('.search input'), results=$('#results');
-if (/Mac/.test(navigator.platform)) $('kbd').textContent='⌘ K';
+const kbdEl = $('kbd');
+if (kbdEl && /Mac/.test(navigator.platform)) kbdEl.textContent='⌘ K';
 let timeout;
 async function copy(a) {
   try {
@@ -80,6 +101,8 @@ const groups={
     ['Standard view',()=>board.setMode(0)],
     ['X-Ray view (illustrative)',()=>board.setMode(1)],
     ['Thermal view (illustrative)',()=>board.setMode(2)],
+    ['Zoom in (+)',()=>board.zoomIn()],
+    ['Zoom out (−)',()=>board.zoomOut()],
     ['Reset 3D camera',()=>board.reset()]
   ]}:{}),
   Projects:[...document.querySelectorAll('#catalog button')].map(b=>[b.title,()=>{
