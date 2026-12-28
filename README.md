@@ -3,6 +3,9 @@
 This workspace is configured for a dual-agent **Codex + Antigravity** workflow.
 
 ## Workspace Layout
+- `docs/motherboard-phase2.md` — Cinematic 3D hero design brief, owned by Antigravity.
+- `docs/github-agent-workflow.md` — Task ownership, GitHub issues, PR reviews and coordination rules.
+- `tools/github_coordination.py` — Dry-run-first bootstrap for task labels and the two Phase 2 issues.
 - `AGENTS.md` — Shared engineering rules and design guardrails read automatically by both Codex and Antigravity.
 - `HANDOFF.md` — Live task state and turn-by-turn handoff log so agents don't step on each other.
 - `docs/profile-facts.md` — Verified bio, education, skills, and project metrics (anti-hallucination source of truth).

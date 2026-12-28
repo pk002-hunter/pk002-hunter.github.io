@@ -1,5 +1,6 @@
 import {startSwarm} from './swarm.js';
 import {mountProjects} from './projects.js';
+import {mountMotherboard} from './motherboard.js';
 
 const paths={
   terminal:'M4 5l7 7-7 7m9 0h8', command:'M9 9H6a3 3 0 1 1 3-3v12a3 3 0 1 1-3-3h12a3 3 0 1 1-3 3V6a3 3 0 1 1 3 3Z',
@@ -7,6 +8,7 @@ const paths={
   down:'M12 3v17m-7-7 7 7 7-7',external:'M5 19 19 5M6 5h13v13',right:'M9 6l6 6-6 6',
   github:'M9 22v-4q-5 1-6-3m12 7v-4q0-2-1-2.4c7-.8 9-7 5-11L18.7 2 15 3.6a13 13 0 0 0-6 0L5.3 2 5 4.6c-4 4-2 10.2 5 11Q9 16 9 18',
   activity:'M1 12h5l4-10 4 20 4-10h5', pointer:'M4 3l6 18 3-8 8-3Z',
+  cpu:'M9 9h6v6H9ZM4 9h2m-2 6h2m12-6h2m-2 6h2M9 4v2m6-2v2M9 18v2m6-2v2M6 6h12v12H6Z',
   grid:'M3 3h18v18H3ZM9 3v18m6 0V3M3 9h18M3 15h18',pause:'M8 5v14m8 0V5',play:'M6 4l13 8-13 8Z',
   Swarm:'M2 12l10-5 10 5-10 5ZM2 7l10-5 10 5M2 17l10 5 10-5',
   Type:'M3 6V3h18v3M12 3v18m-5 0h10',Phone:'M5 4q0-2 2-2h10q2 0 2 2v16q0 2-2 2H7q-2 0-2-2ZM11 18h2',
@@ -16,10 +18,29 @@ function icon(name) {
   return `<svg aria-hidden="true" viewBox="0 0 24 24"><path d="${paths[name]}"/></svg>`;
 }
 document.querySelectorAll('[data-icon]').forEach(el=>el.innerHTML=icon(el.dataset.icon));
+const board=mountMotherboard(document.querySelector('#board-stage'));
 startSwarm(icon);
 mountProjects(icon);
 
 const $ = selector => document.querySelector(selector);
+const heroTitle = $('#hero-title');
+function fitHeroTitle() {
+  if (!heroTitle) return;
+  if (innerWidth <= 760) {
+    heroTitle.style.fontSize = '';
+    return;
+  }
+  heroTitle.style.fontSize = '100px';
+  const measured = heroTitle.getBoundingClientRect().width;
+  if (measured > 0) {
+    const targetW = innerWidth * 0.955;
+    const fitted = Math.max(40, Math.min(260, (100 * targetW) / measured));
+    heroTitle.style.fontSize = `${fitted.toFixed(1)}px`;
+  }
+}
+if (document.fonts?.ready) document.fonts.ready.then(fitHeroTitle);
+addEventListener('resize', fitHeroTitle);
+fitHeroTitle();
 const skills = {
   Languages: ['Python','C++17','Java','JavaScript','SQL'],
   'Systems & Backend': ['Flask','Dash','REST APIs','SQLite3 (WAL)','CMake','Linux/Bash','systemd','ADB'],
@@ -29,16 +50,20 @@ const skills = {
 for (const [title,items] of Object.entries(skills)) {
   $('#skills').insertAdjacentHTML('beforeend', '<h3>'+title+'</h3><div class="chips">'+items.map(s=>'<span>'+s+'</span>').join('')+'</div>');
 }
-const anchors = [...document.querySelectorAll('nav a:not(.brand)')];
+const sectionIds = ['#home', '#projects', '#lab', '#about', '#skills', '#contact'];
+const sectionNames = ['INTRO', 'PROJECTS', 'LAB', 'ABOUT', 'SKILLS', 'CONTACT'];
+const secNum = $('#sec-num'), secName = $('#sec-name'), secFill = $('#sec-fill');
 function updateNav() {
   const bottom = scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
-  const visible = anchors.filter(a=>$(a.hash).getBoundingClientRect().top <= 110).at(-1);
-  const atAbout = location.hash==='#about' && $('#about').getBoundingClientRect().top>=75;
-  const active = bottom && !atAbout ? anchors.at(-1) : visible;
-  for (const a of anchors) {
-    if (a===active) a.setAttribute('aria-current','location');
-    else a.removeAttribute('aria-current');
+  let activeIdx = 0;
+  for (let i = 0; i < sectionIds.length; i++) {
+    const el = $(sectionIds[i]);
+    if (el && el.getBoundingClientRect().top <= innerHeight * 0.45) activeIdx = i;
   }
+  if (bottom) activeIdx = sectionIds.length - 1;
+  if (secNum) secNum.textContent = `0${activeIdx + 1} / 0${sectionIds.length}`;
+  if (secName) secName.textContent = sectionNames[activeIdx];
+  if (secFill) secFill.style.width = `${((activeIdx + 1) / sectionIds.length) * 100}%`;
 }
 addEventListener('scroll',updateNav,{passive:true});
 addEventListener('resize',updateNav);
@@ -46,7 +71,8 @@ addEventListener('hashchange',updateNav);
 updateNav();
 
 const dialog=$('dialog'), search=$('.search input'), results=$('#results');
-if (/Mac/.test(navigator.platform)) $('kbd').textContent='⌘ K';
+const kbdEl = $('kbd');
+if (kbdEl && /Mac/.test(navigator.platform)) kbdEl.textContent='⌘ K';
 let timeout;
 async function copy(a) {
   try {
@@ -71,7 +97,16 @@ for (const a of links) {
   row.append(a,button);
 }
 const groups={
-  Navigation:['Home','Projects','About','Contact'].map(name=>[name,()=>location.hash=name.toLowerCase()]),
+  Navigation:['Home','Projects','Lab','About','Skills','Contact'].map(name=>[name,()=>location.hash=name.toLowerCase()]),
+  ...(board?{'3D Motherboard':[
+    ['Explode / assemble board',()=>board.toggleExplode()],
+    ['Standard view',()=>board.setMode(0)],
+    ['X-Ray view (illustrative)',()=>board.setMode(1)],
+    ['Thermal view (illustrative)',()=>board.setMode(2)],
+    ['Zoom in (+)',()=>board.zoomIn()],
+    ['Zoom out (−)',()=>board.zoomOut()],
+    ['Reset 3D camera',()=>board.reset()]
+  ]}:{}),
   Projects:[...document.querySelectorAll('#catalog button')].map(b=>[b.title,()=>{
     b.click();
     $('#projects').scrollIntoView();
@@ -79,7 +114,7 @@ const groups={
   }]),
   Simulation:[['Toggle spatial grid','#grid'],['Pause / resume swarm','#pause']].map(([label,id])=>[label,()=>{
     $(id).click();
-    $('.console').scrollIntoView({block:'center'});
+    $('#lab .console').scrollIntoView({block:'center'});
   }]),
   'Copy links':links.map(a=>[a.id==='email'?'Copy email address':'Copy '+a.textContent,()=>copy(a)])
 };

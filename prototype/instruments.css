@@ -8,7 +8,7 @@
 .demo input[type=checkbox]{width:18px;height:18px}
 .demo output{display:block;margin:12px 0;color:var(--live)}
 .track span{flex:1;text-align:center;border-radius:4px;padding:6px;background:var(--lift)}
-.track .filled,mark{background:#382016;color:#ffc4a5}
+.track .filled,mark{background:#112542;color:#a8d4ff}
 .demo textarea{width:100%;resize:vertical;background:var(--lift);color:var(--ink);border:1px solid var(--muted);border-radius:6px;padding:10px;font:16px/1.5 var(--mono)}
 .pieces{flex-wrap:wrap;gap:5px;max-height:220px;overflow:auto;margin-bottom:10px}
 .pieces mark{border-radius:4px;padding:4px 7px;text-align:center;overflow-wrap:anywhere;max-width:100%;unicode-bidi:isolate}
@@ -33,7 +33,7 @@
 .direct{stroke:var(--accent)}
 .hop{stroke:var(--cyan);stroke-dasharray:5 5}
 .graph button{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:50%}
-.graph button[aria-pressed=true]{background:#382016}
+.graph button[aria-pressed=true]{background:#112542;border-color:#4da3ff88}
 @media(max-width:560px){
  .bay{padding:12px}
  .demo select{font-size:16px}

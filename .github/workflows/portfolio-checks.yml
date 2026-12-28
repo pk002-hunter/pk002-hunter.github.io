@@ -1,0 +1,26 @@
+name: Portfolio PR checks
+
+on:
+  pull_request:
+    branches: [portfolio]
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Check prototype JavaScript syntax
+        shell: bash
+        run: |
+          set -euo pipefail
+          for source in prototype/src/*.js prototype/src/*.mjs; do
+            node --check "$source"
+          done
+      - name: Run project regression tests
+        run: node --test backend/server.test.mjs tokenizer.test.mjs
