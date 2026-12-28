@@ -3,11 +3,11 @@ import {
 } from './webgl.js';
 
 const HOTSPOTS = [
-  { id: 'about', label: 'About', role: '6-Die AI Core', href: '#about', layer: 'processor', local: [0, 0.14, 0], tag: 'core', offset: [-185, -24] },
-  { id: 'skills', label: 'Skills', role: 'DIMM & NVMe', href: '#skills', layer: 'pcb', local: [1.18, 0.34, 0.12], tag: 'memory', offset: [110, 14] },
-  { id: 'projects', label: 'Projects', role: 'PCIe Compute', href: '#projects', layer: 'pcb', local: [0.02, 0.14, 1.02], tag: 'pcie', offset: [-36, 72] },
-  { id: 'lab', label: 'Lab', role: 'Swarm & Polybyte', href: '#lab', layer: 'pcb', local: [1.24, 0.24, -0.94], tag: 'lab', offset: [108, -42] },
-  { id: 'github', label: 'GitHub', role: 'I/O Uplink', href: 'https://github.com/pk002-hunter', external: true, layer: 'pcb', local: [-1.52, 0.24, -0.78], tag: 'io', offset: [-120, 32] }
+  { id: 'about', label: 'About', role: '6-Die AI Core', href: '#about', layer: 'processor', local: [0, 0.14, 0], tag: 'core', offset: [-198, -34] },
+  { id: 'skills', label: 'Skills', role: 'DIMM & NVMe', href: '#skills', layer: 'pcb', local: [1.18, 0.34, 0.12], tag: 'memory', offset: [115, 16] },
+  { id: 'projects', label: 'Projects', role: 'PCIe Compute', href: '#projects', layer: 'pcb', local: [0.02, 0.14, 1.02], tag: 'pcie', offset: [-36, 76] },
+  { id: 'lab', label: 'Lab', role: 'Swarm & Polybyte', href: '#lab', layer: 'pcb', local: [1.24, 0.24, -0.94], tag: 'lab', offset: [112, -44] },
+  { id: 'github', label: 'GitHub', role: 'I/O Uplink', href: 'https://github.com/pk002-hunter', external: true, layer: 'pcb', local: [-1.52, 0.24, -0.78], tag: 'io', offset: [-126, 36] }
 ];
 
 const VIEW_NOTES = [
@@ -86,36 +86,57 @@ function buildMotherboardParts(scene) {
   }
   add('pcb', 'pcb', mergeMeshes(edgePads), [0.85, 0.67, 0.34], 4, { heatBias: 0.12 });
 
-  // Dense SMD MLCC micro-capacitors & auxiliary logic chips across PCB
+  // Dense SMD MLCC micro-capacitors, logic ICs, and ATX/EPS power pin headers across PCB
   const smds = [];
-  for (let i = 0; i < 8; i++) {
-    smds.push(translateMesh(beveledBox(0.055, 0.024, 0.035, 0.005), -0.62 + i * 0.17, 0.054, 0.68));
-    smds.push(translateMesh(beveledBox(0.045, 0.024, 0.032, 0.005), 0.54, 0.054, -0.45 + i * 0.13));
+  const goldDetails = [];
+  for (let i = 0; i < 10; i++) {
+    smds.push(translateMesh(beveledBox(0.052, 0.024, 0.032, 0.004), -0.68 + i * 0.15, 0.054, 0.68));
+    smds.push(translateMesh(beveledBox(0.045, 0.024, 0.032, 0.004), 0.56, 0.054, -0.52 + i * 0.11));
+    smds.push(translateMesh(beveledBox(0.040, 0.020, 0.028, 0.004), -0.74, 0.052, -0.46 + i * 0.10));
   }
   smds.push(translateMesh(beveledBox(0.24, 0.04, 0.24, 0.008), -0.66, 0.06, 0.94));
-  add('pcb', 'pcb', mergeMeshes(smds), [0.22, 0.24, 0.29], 2, { heatBias: 0.30 });
+  smds.push(translateMesh(beveledBox(0.16, 0.035, 0.16, 0.006), -1.04, 0.058, 0.96));
+  // 24-pin ATX header (right edge) & 8-pin EPS header (top-left edge)
+  smds.push(translateMesh(beveledBox(0.14, 0.11, 0.68, 0.012), 1.66, 0.095, 0.08));
+  smds.push(translateMesh(beveledBox(0.28, 0.10, 0.14, 0.012), -1.24, 0.09, -1.22));
+  for (let p = 0; p < 10; p++) {
+    goldDetails.push(translateMesh(cylinder(0.012, 0.012, 0.05, 6), 1.63, 0.15, -0.20 + p * 0.062));
+    goldDetails.push(translateMesh(cylinder(0.012, 0.012, 0.05, 6), 1.69, 0.15, -0.20 + p * 0.062));
+  }
+  for (let p = 0; p < 4; p++) {
+    goldDetails.push(translateMesh(cylinder(0.012, 0.012, 0.045, 6), -1.34 + p * 0.065, 0.14, -1.25));
+    goldDetails.push(translateMesh(cylinder(0.012, 0.012, 0.045, 6), -1.34 + p * 0.065, 0.14, -1.19));
+  }
+  add('pcb', 'pcb', mergeMeshes(smds), [0.21, 0.23, 0.28], 2, { heatBias: 0.30 });
+  add('pcb', 'pcb', mergeMeshes(goldDetails), [0.88, 0.70, 0.34], 4, { heatBias: 0.22 });
 
-  // Electric-blue 3D PCB circuit traces radiating from central socket
+  // Electric-blue 3D PCB circuit traces radiating from central socket (primary + fine secondary bus)
   const yTr = 0.043;
   const tracePaths = [
-    [[0.48, yTr, -0.20], [0.80, yTr, -0.20], [0.92, yTr, -0.32], [1.14, yTr, -0.32]],
-    [[0.48, yTr, -0.07], [0.84, yTr, -0.07], [0.94, yTr, -0.14], [1.14, yTr, -0.14]],
-    [[0.48, yTr, 0.07], [0.84, yTr, 0.07], [0.94, yTr, 0.14], [1.14, yTr, 0.14]],
-    [[0.48, yTr, 0.20], [0.80, yTr, 0.20], [0.92, yTr, 0.32], [1.14, yTr, 0.32]],
-    [[-0.48, yTr, -0.24], [-0.80, yTr, -0.24], [-0.94, yTr, -0.38], [-1.20, yTr, -0.38]],
-    [[-0.48, yTr, -0.08], [-0.86, yTr, -0.08], [-1.04, yTr, -0.14], [-1.20, yTr, -0.14]],
-    [[-0.48, yTr, 0.08], [-0.86, yTr, 0.08], [-1.04, yTr, 0.14], [-1.20, yTr, 0.14]],
-    [[-0.48, yTr, 0.24], [-0.80, yTr, 0.24], [-0.94, yTr, 0.38], [-1.20, yTr, 0.38]],
-    [[-0.22, yTr, 0.48], [-0.22, yTr, 0.78], [-0.40, yTr, 0.92]],
-    [[-0.07, yTr, 0.48], [-0.07, yTr, 0.92]],
-    [[0.07, yTr, 0.48], [0.07, yTr, 0.92]],
-    [[0.22, yTr, 0.48], [0.22, yTr, 0.78], [0.46, yTr, 0.92]],
+    [[0.48, yTr, -0.24], [0.78, yTr, -0.24], [0.90, yTr, -0.36], [1.14, yTr, -0.36]],
+    [[0.48, yTr, -0.14], [0.82, yTr, -0.14], [0.92, yTr, -0.22], [1.14, yTr, -0.22]],
+    [[0.48, yTr, -0.05], [0.86, yTr, -0.05], [0.95, yTr, -0.08], [1.14, yTr, -0.08]],
+    [[0.48, yTr, 0.05], [0.86, yTr, 0.05], [0.95, yTr, 0.08], [1.14, yTr, 0.08]],
+    [[0.48, yTr, 0.14], [0.82, yTr, 0.14], [0.92, yTr, 0.22], [1.14, yTr, 0.22]],
+    [[0.48, yTr, 0.24], [0.78, yTr, 0.24], [0.90, yTr, 0.36], [1.14, yTr, 0.36]],
+    [[-0.48, yTr, -0.26], [-0.80, yTr, -0.26], [-0.94, yTr, -0.40], [-1.20, yTr, -0.40]],
+    [[-0.48, yTr, -0.12], [-0.86, yTr, -0.12], [-1.04, yTr, -0.18], [-1.20, yTr, -0.18]],
+    [[-0.48, yTr, 0.0], [-0.92, yTr, 0.0], [-1.20, yTr, 0.0]],
+    [[-0.48, yTr, 0.12], [-0.86, yTr, 0.12], [-1.04, yTr, 0.18], [-1.20, yTr, 0.18]],
+    [[-0.48, yTr, 0.26], [-0.80, yTr, 0.26], [-0.94, yTr, 0.40], [-1.20, yTr, 0.40]],
+    [[-0.26, yTr, 0.48], [-0.26, yTr, 0.78], [-0.46, yTr, 0.92]],
+    [[-0.12, yTr, 0.48], [-0.12, yTr, 0.92]],
+    [[0.0, yTr, 0.48], [0.0, yTr, 0.92]],
+    [[0.12, yTr, 0.48], [0.12, yTr, 0.92]],
+    [[0.26, yTr, 0.48], [0.26, yTr, 0.78], [0.46, yTr, 0.92]],
     [[0.22, yTr, -0.48], [0.22, yTr, -0.78], [0.68, yTr, -0.96], [1.18, yTr, -0.96]],
     [[0.36, yTr, -0.48], [0.36, yTr, -0.68], [0.84, yTr, -0.84], [1.18, yTr, -0.84]],
     [[-0.22, yTr, -0.48], [-0.22, yTr, -0.74], [-0.74, yTr, -0.86], [-1.28, yTr, -0.86]],
-    [[-0.36, yTr, -0.48], [-0.36, yTr, -0.66], [-0.88, yTr, -0.74], [-1.28, yTr, -0.74]]
+    [[-0.36, yTr, -0.48], [-0.36, yTr, -0.66], [-0.88, yTr, -0.74], [-1.28, yTr, -0.74]],
+    [[0.62, yTr, 0.56], [0.92, yTr, 0.78], [1.16, yTr, 0.78]],
+    [[1.46, yTr, 0.04], [1.62, yTr, 0.04]]
   ];
-  add('pcb', 'traces', mergeMeshes(tracePaths.map(p => traceTube(p, 0.022, 0.015))), [0.18, 0.56, 1.0], 5, { heatBias: 0.44 });
+  add('pcb', 'traces', mergeMeshes(tracePaths.map(p => traceTube(p, 0.020, 0.014))), [0.18, 0.56, 1.0], 5, { heatBias: 0.44 });
 
   // VRM Power Bank + Copper Heatpipe (Left of processor)
   const chokes = [], caps = [];
@@ -277,7 +298,7 @@ export function mountMotherboard(root) {
   const defaults = () => ({
     yaw: 0.56,
     pitch: 0.48,
-    dist: canvas.clientWidth < 520 ? 7.6 : 7.35,
+    dist: canvas.clientWidth < 520 ? 7.2 : 6.75,
     explode: 1
   });
 
