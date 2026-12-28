@@ -298,44 +298,52 @@ void main() {
     return;
   }
 
-  vec3 albedo = uColor * mix(vec3(1.0), texAlb, hasTex * 0.75);
+  vec3 albedo = uColor * mix(vec3(1.0), texAlb, hasTex * (matType == 3 ? 0.95 : 0.72));
   float ao = mix(1.0, texOrm.r, hasTex * 0.55);
   if (hasTex > 0.5) {
-    rough = clamp(rough + (texOrm.g - 0.5) * 0.16, 0.10, 0.90);
+    rough = clamp(rough + (texOrm.g - 0.5) * 0.16, 0.09, 0.90);
   }
   vec3 glow = uEmissive;
 
   if (matType == 3) {
-    albedo = mix(albedo, vec3(0.08, 0.24, 0.42), fresnel * 0.65);
-    glow += vec3(0.015, 0.08, 0.18) * fresnel;
+    albedo = mix(albedo * 1.15, vec3(0.10, 0.34, 0.62), fresnel * 0.70);
+    glow += vec3(0.02, 0.12, 0.28) * fresnel;
   } else if (matType == 5) {
-    float wave = smoothstep(0.60, 1.0, sin(vWorld.x * 8.0 - vWorld.z * 6.0 - uTime * 2.8));
-    glow = mix(vec3(0.02, 0.38, 1.0), vec3(0.32, 0.78, 1.0), wave) * (0.95 + 0.45 * wave);
+    float wave = smoothstep(0.55, 1.0, sin(vWorld.x * 8.5 - vWorld.z * 6.5 - uTime * 2.8));
+    glow = mix(vec3(0.04, 0.48, 1.0), vec3(0.42, 0.86, 1.0), wave) * (1.20 + 0.55 * wave);
     if (selected > 0.01) glow *= 1.45;
+  } else if (matType == 7) {
+    glow = vec3(1.15, 1.32, 1.55);
   }
 
   vec3 F0 = mix(vec3(0.04), albedo, metallic);
   vec3 L1 = normalize(vec3(-3.6, 5.4, 3.4));
   vec3 L2 = normalize(vec3(4.2, 2.4, -2.8));
   vec3 L3 = normalize(vec3(0.4, 1.8, -4.8));
-  vec3 coreVec = uCorePos + vec3(0.0, 0.04, 0.0) - vWorld;
+  vec3 L4 = normalize(vec3(0.15, -0.35, 0.92));
+  vec3 coreVec = uCorePos + vec3(0.0, 0.06, 0.0) - vWorld;
   float coreDist = length(coreVec);
   vec3 Lc = coreVec / max(coreDist, 0.001);
-  float coreAtt = exp(-coreDist * 1.45);
+  float coreAtt = exp(-coreDist * 1.25);
 
-  vec3 lit = pbrLight(L1, V, N, vec3(2.45, 2.48, 2.55), albedo, metallic, rough, F0);
-  lit += pbrLight(L2, V, N, vec3(0.82, 0.86, 0.94), albedo, metallic, rough, F0);
-  lit += pbrLight(L3, V, N, vec3(0.68, 0.72, 0.82), albedo, metallic, rough, F0);
-  lit += pbrLight(Lc, V, N, vec3(0.04, 0.42, 1.05) * coreAtt, albedo, metallic, rough, F0);
+  vec3 lit = pbrLight(L1, V, N, vec3(2.35, 2.38, 2.45), albedo, metallic, rough, F0);
+  lit += pbrLight(L2, V, N, vec3(0.84, 0.88, 0.96), albedo, metallic, rough, F0);
+  lit += pbrLight(L3, V, N, vec3(0.72, 0.78, 0.88), albedo, metallic, rough, F0);
+  if (matType == 4 || vWorld.y < -0.18) {
+    lit += pbrLight(L4, V, N, vec3(0.95, 0.86, 0.70), albedo, metallic, rough, F0);
+  }
+  if (matType != 6) {
+    lit += pbrLight(Lc, V, N, vec3(0.06, 0.52, 1.45) * coreAtt, albedo, metallic, rough, F0);
+  }
 
   vec3 R = reflect(-V, N);
-  vec3 envSpec = sampleStudioEnv(R, rough) * F_Schlick(NdotV, F0) * mix(0.28, 1.05, metallic) * (1.0 - rough * 0.55);
+  vec3 envSpec = sampleStudioEnv(R, rough) * F_Schlick(NdotV, F0) * mix(0.28, 1.08, metallic) * (1.0 - rough * 0.55);
   if (matType == 0 || matType == 2) {
     vec3 H1 = normalize(L1 + V);
-    float aniso = pow(1.0 - abs(dot(H1, T)), 4.5) * max(dot(N, L1), 0.0);
-    envSpec += albedo * aniso * 0.36;
+    float aniso = pow(1.0 - abs(dot(H1, T)), 4.2) * max(dot(N, L1), 0.0);
+    envSpec += albedo * aniso * 0.42;
   }
-  vec3 amb = albedo * (1.0 - metallic * 0.78) * ao * mix(vec3(0.06, 0.07, 0.08), vec3(0.14, 0.16, 0.20), N.y * 0.5 + 0.5);
+  vec3 amb = albedo * (1.0 - metallic * 0.76) * ao * mix(vec3(0.07, 0.08, 0.09), vec3(0.15, 0.17, 0.21), N.y * 0.5 + 0.5);
   lit += amb + envSpec * ao + glow;
 
   if (selected > 0.01) {

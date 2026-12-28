@@ -9,11 +9,11 @@ import bpy
 
 
 def _write_png_rgba(path: Path, width: int, height: int, pixels: bytearray) -> None:
-    """Write an uncompressed/zlib-compressed RGBA PNG without external deps."""
+    """Write a zlib-compressed RGBA PNG without external dependencies."""
     raw = bytearray()
     stride = width * 4
     for y in range(height):
-        raw.append(0)  # filter type 0
+        raw.append(0)
         start = y * stride
         raw.extend(pixels[start : start + stride])
     compressed = zlib.compress(bytes(raw), level=9)
@@ -37,10 +37,10 @@ def _hash2(ix: int, iy: int) -> float:
 def generate_pbr_atlas(assets_dir: Path, size: int = 1024) -> dict[str, Path]:
     """Generate deterministic PBR detail maps (albedo sRGB, normal linear, ORM linear).
 
-    Layout across UV quadrants:
-      - v in [0, 0.5): Brushed dark titanium / silver micro-grain (horizontal anisotropic)
-      - v in [0.5, 1.0), u < 0.5: Near-black PCB solder mask + faint copper sub-traces & vias
-      - v in [0.5, 1.0), u >= 0.5: Silicon die lithography grid + subtle blue/green microstructure
+    Quadrants (in OpenGL V orientation where geometry V in [0.55, 0.95] maps to y < half):
+      - y < half: Fine horizontal directional brushed metal streaks + micro-anisotropy
+      - y >= half, x < half: Matte PCB solder mask weave, dense hairline copper/blue sub-traces & gold vias
+      - y >= half, x >= half: Iridescent silicon lithography macro-block + micro-cell grid
     """
     albedo_path = assets_dir / "board-albedo.png"
     normal_path = assets_dir / "board-normal.png"
@@ -53,62 +53,61 @@ def generate_pbr_atlas(assets_dir: Path, size: int = 1024) -> dict[str, Path]:
 
     half = size // 2
     for y in range(h):
-        # Precompute row brush value for brushed metal region
-        row_noise = _hash2(y, 17)
-        row_wave = math.sin(y * 0.42) * 0.5 + 0.5
+        row_coarse = _hash2(y // 2, 17)
+        row_fine = _hash2(y, 91)
+        row_wave = math.sin(y * 0.58) * 0.5 + 0.5
         for x in range(w):
             idx = (y * w + x) * 4
             if y < half:
-                # Top half (OpenGL v >= 0.5 or bottom depending on flip; we keep consistent UV mapping)
-                # Brushed directional metal grain along X
-                fine = _hash2(x // 16, y)
-                streak = 0.75 * row_noise + 0.25 * fine
-                val = int(218 + 34 * streak)
-                alb[idx : idx + 4] = bytes((val, val, min(255, val + 4), 255))
+                fine = _hash2(x // 24, y)
+                streak = 0.58 * row_coarse + 0.28 * row_fine + 0.14 * fine
+                val = int(202 + 52 * streak)
+                alb[idx : idx + 4] = bytes((val, val, min(255, val + 5), 255))
 
-                # Subtle directional normal ripple along Y (across brush lines)
-                dy = (row_wave - 0.5) * 14.0 + (fine - 0.5) * 8.0
-                dx = (_hash2(x // 8, y) - 0.5) * 4.0
+                dy = (row_wave - 0.5) * 18.0 + (row_fine - 0.5) * 12.0
+                dx = (_hash2(x // 10, y) - 0.5) * 5.0
                 nx = max(0, min(255, int(128 + dx)))
                 ny = max(0, min(255, int(128 + dy)))
-                nrm[idx : idx + 4] = bytes((nx, ny, 252, 255))
+                nrm[idx : idx + 4] = bytes((nx, ny, 250, 255))
 
-                # ORM: AO~248, Roughness breakup 105..150, Metallic 245
-                r_break = int(112 + 38 * streak)
+                r_break = int(96 + 52 * streak)
                 orm[idx : idx + 4] = bytes((248, r_break, 245, 255))
             elif x < half:
-                # PCB solder mask + faint routed copper under-mask traces + micro-vias
-                weave = (math.sin(x * 0.62) * math.sin(y * 0.62)) * 0.5 + 0.5
-                diag = abs(((x + y) % 32) - 16)
-                trace_hint = 1.0 if (diag < 2 and (x % 64) > 10) else 0.0
-                via = 1.0 if ((x % 48 == 24) and (y % 48 == 24)) else 0.0
-                base = 178 + int(22 * weave + 26 * trace_hint)
-                b_chan = min(255, base + int(18 * trace_hint))
+                weave = (math.sin(x * 0.78) * math.sin(y * 0.78)) * 0.5 + 0.5
+                bus = abs(((x + y) % 24) - 12)
+                horiz = 1.0 if (y % 18 < 2 and (x % 48) > 6) else 0.0
+                trace_hint = 1.0 if ((bus == 0 or bus == 4 or bus == 8) and (x % 48) > 6) or horiz > 0.5 else 0.0
+                via = 1.0 if ((x % 32 == 16) and (y % 32 == 16)) else 0.0
+                base = 172 + int(22 * weave + 24 * trace_hint)
+                b_chan = min(255, base + int(26 * trace_hint))
                 if via > 0.5:
-                    alb[idx : idx + 4] = bytes((210, 185, 120, 255))
+                    alb[idx : idx + 4] = bytes((224, 194, 128, 255))
                 else:
                     alb[idx : idx + 4] = bytes((base, base + 2, b_chan, 255))
 
-                nx = max(0, min(255, int(128 + (weave - 0.5) * 16 + trace_hint * 12)))
-                ny = max(0, min(255, int(128 + (weave - 0.5) * 16)))
-                nrm[idx : idx + 4] = bytes((nx, ny, 250, 255))
+                nx = max(0, min(255, int(128 + (weave - 0.5) * 18 + trace_hint * 16)))
+                ny = max(0, min(255, int(128 + (weave - 0.5) * 18 + horiz * 14)))
+                nrm[idx : idx + 4] = bytes((nx, ny, 248, 255))
 
-                rough = 140 if trace_hint < 0.5 else 112
-                orm[idx : idx + 4] = bytes((244, rough, 20 if via < 0.5 else 230, 255))
+                rough = 148 if trace_hint < 0.5 else 108
+                orm[idx : idx + 4] = bytes((242, rough, 24 if via < 0.5 else 232, 255))
             else:
-                # Silicon die microstructure: crisp tiled lithography lines + subtle blue/green sheen
-                gx = 1.0 if (x % 24 < 2) else 0.0
-                gy = 1.0 if (y % 24 < 2) else 0.0
-                cell = _hash2(x // 24, y // 24)
+                # Iridescent checked silicon die lithography grid
+                gx = 1.0 if (x % 16 < 2) else 0.0
+                gy = 1.0 if (y % 16 < 2) else 0.0
+                macro_x = (x // 48) % 2
+                macro_y = (y // 48) % 2
+                block = 1.0 if (macro_x ^ macro_y) == 0 else 0.55
+                cell = _hash2(x // 16, y // 16)
                 grid = max(gx, gy)
-                r_c = int(165 + 40 * cell + 30 * grid)
-                g_c = int(188 + 38 * cell + 36 * grid)
-                b_c = int(218 + 25 * cell + 34 * grid)
+                r_c = int(128 + 38 * cell + 36 * grid + 22 * block)
+                g_c = int(172 + 42 * cell + 38 * grid + 24 * (1.0 - block))
+                b_c = int(208 + 32 * cell + 34 * grid)
                 alb[idx : idx + 4] = bytes((min(255, r_c), min(255, g_c), min(255, b_c), 255))
-                nx = max(0, min(255, int(128 + (gx - 0.2) * 20)))
-                ny = max(0, min(255, int(128 + (gy - 0.2) * 20)))
-                nrm[idx : idx + 4] = bytes((nx, ny, 252, 255))
-                orm[idx : idx + 4] = bytes((250, int(44 + 28 * grid), 235, 255))
+                nx = max(0, min(255, int(128 + (gx - 0.25) * 26)))
+                ny = max(0, min(255, int(128 + (gy - 0.25) * 26)))
+                nrm[idx : idx + 4] = bytes((nx, ny, 250, 255))
+                orm[idx : idx + 4] = bytes((252, int(36 + 32 * grid), 238, 255))
 
     _write_png_rgba(albedo_path, w, h, alb)
     _write_png_rgba(normal_path, w, h, nrm)
@@ -131,24 +130,33 @@ def _make_mat(name, base_color, metallic=0.0, roughness=0.5, emissive=(0.0, 0.0,
 
 
 def create_material_library() -> dict[str, bpy.types.Material]:
-    """Create PBR materials matching Issue #1 metallic/roughness/dielectric targets."""
+    """Create PBR materials matching docs/reference/motherboard-concept.png contrast & metals."""
     return {
-        "lid_gunmetal": _make_mat("mat_lid_gunmetal", (0.145, 0.155, 0.172), metallic=0.95, roughness=0.32),
-        "chassis_titanium": _make_mat("mat_chassis_titanium", (0.105, 0.112, 0.124), metallic=0.93, roughness=0.35),
-        "retention_silver": _make_mat("mat_retention_silver", (0.72, 0.75, 0.80), metallic=0.97, roughness=0.21),
-        "fastener_steel": _make_mat("mat_fastener_steel", (0.68, 0.72, 0.78), metallic=0.96, roughness=0.20),
-        "pcb_mask": _make_mat("mat_pcb_mask", (0.026, 0.030, 0.040), metallic=0.0, roughness=0.54),
-        "silicon_die": _make_mat("mat_silicon_die", (0.045, 0.070, 0.130), metallic=0.88, roughness=0.16),
-        "gold_contact": _make_mat("mat_gold_contact", (0.94, 0.73, 0.28), metallic=1.0, roughness=0.26),
-        "copper_pipe": _make_mat("mat_copper_pipe", (0.84, 0.46, 0.24), metallic=0.96, roughness=0.25),
+        "lid_gunmetal": _make_mat("mat_lid_gunmetal", (0.142, 0.154, 0.174), metallic=0.94, roughness=0.28),
+        "chassis_titanium": _make_mat("mat_chassis_titanium", (0.150, 0.162, 0.184), metallic=0.94, roughness=0.28),
+        "retention_silver": _make_mat("mat_retention_silver", (0.76, 0.79, 0.84), metallic=0.97, roughness=0.18),
+        "fastener_steel": _make_mat("mat_fastener_steel", (0.72, 0.75, 0.80), metallic=0.96, roughness=0.19),
+        "pcb_mask": _make_mat("mat_pcb_mask", (0.028, 0.033, 0.045), metallic=0.04, roughness=0.50),
+        "silicon_die": _make_mat("mat_silicon_die", (0.075, 0.135, 0.240), metallic=0.86, roughness=0.14),
+        "gold_contact": _make_mat("mat_gold_contact", (0.95, 0.74, 0.29), metallic=1.0, roughness=0.24),
+        "copper_pipe": _make_mat("mat_copper_pipe", (0.85, 0.48, 0.25), metallic=0.96, roughness=0.24),
         "trace_blue": _make_mat(
             "mat_trace_blue",
-            (0.0, 0.396, 1.0),
-            metallic=0.15,
-            roughness=0.24,
-            emissive=(0.04, 0.44, 1.0),
-            emissive_strength=2.2,
+            (0.06, 0.46, 1.0),
+            metallic=0.12,
+            roughness=0.20,
+            emissive=(0.12, 0.58, 1.0),
+            emissive_strength=3.0,
         ),
-        "plaque_metal": _make_mat("mat_plaque_metal", (0.085, 0.095, 0.115), metallic=0.92, roughness=0.28),
-        "plaque_text": _make_mat("mat_plaque_text", (0.86, 0.89, 0.94), metallic=0.92, roughness=0.20),
+        "plaque_metal": _make_mat("mat_plaque_metal", (0.095, 0.105, 0.125), metallic=0.90, roughness=0.28),
+        "plaque_text": _make_mat("mat_plaque_text", (0.92, 0.94, 0.98), metallic=0.12, roughness=0.20),
+        "plaque_text_dark": _make_mat("mat_plaque_text_dark", (0.04, 0.05, 0.07), metallic=0.15, roughness=0.30),
+        "hot_plus": _make_mat(
+            "mat_hot_plus",
+            (0.95, 0.98, 1.0),
+            metallic=0.0,
+            roughness=0.15,
+            emissive=(0.82, 0.93, 1.0),
+            emissive_strength=3.5,
+        ),
     }

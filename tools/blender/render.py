@@ -16,15 +16,15 @@ def render_exploded_preview(groups: dict, out_path: Path, width: int = 960, heig
     saved = {k: (g.location.copy(), g.rotation_euler.copy()) for k, g in groups.items()}
 
     # Blender is Z-up; glTF Y-up (X, Y, Z) corresponds to Blender (X, -Z, Y)
-    groups["chassis"].location = (0.0, 0.0, -0.70)
+    groups["chassis"].location = (0.0, 0.0, -0.66)
     groups["pcb"].location = (0.0, 0.0, -0.04)
-    groups["processor"].location = (0.0, 0.0, 0.10)
-    groups["retention"].location = (1.56, 0.20, 0.70)
-    groups["retention"].rotation_euler = Euler((0.02, 0.05, 0.0), "XYZ")
-    groups["cover"].location = (-1.32, 0.28, 0.84)
-    groups["cover"].rotation_euler = Euler((-0.03, -0.05, 0.0), "XYZ")
-    groups["fasteners"].location = (-1.32, 0.28, 0.84)
-    groups["fasteners"].rotation_euler = Euler((-0.03, -0.05, 0.0), "XYZ")
+    groups["processor"].location = (0.0, 0.0, 0.11)
+    groups["retention"].location = (1.54, 0.24, 0.74)
+    groups["retention"].rotation_euler = Euler((0.04, 0.06, -0.14), "XYZ")
+    groups["cover"].location = (-1.18, 0.32, 0.84)
+    groups["cover"].rotation_euler = Euler((-0.04, -0.06, 0.08), "XYZ")
+    groups["fasteners"].location = (-1.18, 0.32, 0.84)
+    groups["fasteners"].rotation_euler = Euler((-0.04, -0.06, 0.08), "XYZ")
 
     scene = bpy.context.scene
     scene.render.engine = "BLENDER_EEVEE_NEXT" if "BLENDER_EEVEE_NEXT" in bpy.types.RenderSettings.bl_rna.properties["engine"].enum_items else "BLENDER_EEVEE"
@@ -63,9 +63,10 @@ def render_exploded_preview(groups: dict, out_path: Path, width: int = 960, heig
         return lo
 
     lights = [
-        add_area("KeyUpperLeft", (-4.2, -3.4, 5.2), 380, (0.96, 0.98, 1.0), 4.0),
-        add_area("RimRear", (1.2, 5.0, 3.2), 260, (0.85, 0.92, 1.0), 3.0),
-        add_area("CoreBlue", (0.0, -0.2, 0.4), 35, (0.05, 0.45, 1.0), 1.2),
+        add_area("KeyUpperLeft", (-4.4, -3.4, 5.2), 250, (0.96, 0.98, 1.0), 4.4),
+        add_area("RimRear", (1.6, 5.0, 3.0), 220, (0.85, 0.92, 1.0), 3.2),
+        add_area("UnderGold", (0.2, -3.8, -0.5), 48, (1.0, 0.88, 0.68), 2.4),
+        add_area("CoreBlue", (0.25, 0.20, 0.35), 42, (0.05, 0.48, 1.0), 1.0),
     ]
 
     out_path.parent.mkdir(parents=True, exist_ok=True)
