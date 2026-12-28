@@ -41,6 +41,10 @@ export const m4 = {
     const c = Math.cos(a), s = Math.sin(a);
     return new Float32Array([c,0,-s,0, 0,1,0,0, s,0,c,0, 0,0,0,1]);
   },
+  rotateZ: a => {
+    const c = Math.cos(a), s = Math.sin(a);
+    return new Float32Array([c,s,0,0, -s,c,0,0, 0,0,1,0, 0,0,0,1]);
+  },
   perspective(fovRad, aspect, near, far) {
     const f = 1 / Math.tan(fovRad / 2);
     const nf = 1 / (near - far);
@@ -190,6 +194,24 @@ export function ringFrame(outerW, outerD, innerW, innerD, h, b = 0.022) {
   ]);
 }
 
+export function collarRing(outerR, innerR, h, segs = 14) {
+  const hy = h / 2, pos = [], norm = [], uv = [], center = [0, 0, 0];
+  for (let i = 0; i < segs; i++) {
+    const a0 = (i / segs) * Math.PI * 2;
+    const a1 = ((i + 1) / segs) * Math.PI * 2;
+    const c0 = Math.cos(a0), s0 = Math.sin(a0), c1 = Math.cos(a1), s1 = Math.sin(a1);
+    const ob0 = [c0 * outerR, -hy, s0 * outerR], ob1 = [c1 * outerR, -hy, s1 * outerR];
+    const ot0 = [c0 * outerR, hy, s0 * outerR], ot1 = [c1 * outerR, hy, s1 * outerR];
+    const ib0 = [c0 * innerR, -hy, s0 * innerR], ib1 = [c1 * innerR, -hy, s1 * innerR];
+    const it0 = [c0 * innerR, hy, s0 * innerR], it1 = [c1 * innerR, hy, s1 * innerR];
+    pushQuad(pos, norm, uv, ob0, ob1, ot1, ot0, center);
+    pushQuad(pos, norm, uv, it0, it1, ot1, ot0, [0, hy - 0.1, 0]);
+    pushQuad(pos, norm, uv, ib1, ib0, ob0, ob1, [0, -hy + 0.1, 0]);
+    pushQuad(pos, norm, uv, ib1, ib0, it0, it1, [c0 * outerR * 2, 0, s0 * outerR * 2]);
+  }
+  return { pos: new Float32Array(pos), norm: new Float32Array(norm), uv: new Float32Array(uv) };
+}
+
 export function traceTube(points, width = 0.026, height = 0.016) {
   const parts = [];
   let dist = 0;
@@ -309,70 +331,94 @@ void main() {
     return;
   }
 
-  // Standard Mode: Brushed titanium, matte PCB, steel fasteners, silicon die, gold pins, electric-blue traces.
-  vec3 L1 = normalize(vec3(3.4, 5.2, 4.1));
-  vec3 L2 = normalize(vec3(-4.2, 2.0, -3.5));
-  vec3 L3 = normalize(vec3(0.2, -3.0, 2.2));
+  // Standard Mode: Studio lighting + anisotropic titanium, obsidian PCB, steel, 6-die silicon, gold, electric-blue traces.
+  vec3 L1 = normalize(vec3(3.2, 5.6, 4.0));
+  vec3 L2 = normalize(vec3(-4.6, 2.4, -3.2));
+  vec3 L3 = normalize(vec3(0.4, -3.2, 2.6));
+  vec3 coreVec = uCorePos + vec3(0.0, 0.08, 0.0) - vWorld;
+  float coreDist = length(coreVec);
+  vec3 Lc = coreVec / max(coreDist, 0.001);
   vec3 H1 = normalize(L1 + V);
   vec3 H2 = normalize(L2 + V);
+  vec3 Hc = normalize(Lc + V);
 
   float d1 = max(dot(N, L1), 0.0);
   float d2 = max(dot(N, L2), 0.0);
   float d3 = max(dot(N, L3), 0.0);
+  float coreAtt = exp(-coreDist * 1.15);
+  float dc = max(dot(N, Lc), 0.0) * coreAtt;
 
   vec3 albedo = uColor;
-  float specPow = 44.0;
-  float specAmp = 0.48;
-  vec3 specTint = vec3(0.88, 0.93, 1.0);
+  float specPow = 48.0;
+  float specAmp = 0.52;
+  vec3 specTint = vec3(0.90, 0.94, 1.0);
   vec3 glow = uEmissive;
 
+  // Tangent vector along X-Z brushed grain for anisotropic metallic sheen
+  vec3 T = normalize(cross(N, abs(N.z) < 0.9 ? vec3(0.0, 0.0, 1.0) : vec3(1.0, 0.0, 0.0)));
+  float aniso1 = abs(dot(H1, T));
+  float aniso2 = abs(dot(H2, T));
+
   if (matType == 0) {
-    // Brushed dark titanium: directional anisotropic streaks.
-    float streak = hash(vec2(floor(vWorld.x * 180.0), floor(vWorld.z * 22.0 + vWorld.y * 28.0)));
-    albedo *= 0.90 + 0.18 * streak;
-    specPow = 54.0;
-    specAmp = 0.62;
+    // Brushed dark titanium: micro-grain streaks + directional anisotropic highlight.
+    float streak = hash(vec2(floor(vWorld.x * 220.0), floor(vWorld.z * 26.0 + vWorld.y * 34.0)));
+    float fine = sin(vWorld.x * 95.0 + vWorld.y * 40.0) * 0.03;
+    albedo *= 0.88 + 0.16 * streak + fine;
+    specPow = 46.0;
+    specAmp = 0.58 + 0.36 * pow(1.0 - aniso1, 2.0);
+    specTint = vec3(0.84, 0.90, 0.98);
   } else if (matType == 1) {
-    // Matte obsidian FR4 PCB weave.
-    float weave = sin(vWorld.x * 150.0) * sin(vWorld.z * 150.0);
-    albedo *= 0.94 + 0.08 * weave;
-    specPow = 24.0;
-    specAmp = 0.24;
+    // Matte obsidian FR4 PCB weave with faint copper sub-sheen.
+    float weave = sin(vWorld.x * 165.0) * sin(vWorld.z * 165.0);
+    albedo *= 0.93 + 0.08 * weave;
+    specPow = 28.0;
+    specAmp = 0.22;
   } else if (matType == 2) {
-    // Machined steel / chrome fasteners.
-    specPow = 110.0;
-    specAmp = 1.05;
+    // Machined brushed steel / chrome retention frame & M3 hardware.
+    float grain = hash(vec2(floor(vWorld.z * 180.0), floor(vWorld.x * 24.0)));
+    albedo *= 0.92 + 0.12 * grain;
+    specPow = 128.0;
+    specAmp = 1.12 + 0.25 * pow(1.0 - aniso2, 2.0);
   } else if (matType == 3) {
-    // Central 6-die AI silicon with thin-film electric-blue iridescence.
-    float dieGrid = smoothstep(0.92, 1.0, abs(sin(vUv.x * 25.13))) + smoothstep(0.92, 1.0, abs(sin(vUv.y * 25.13)));
-    albedo = mix(vec3(0.05, 0.11, 0.28), vec3(0.24, 0.68, 1.0), fresnel);
-    glow += vec3(0.06, 0.22, 0.48) * clamp(dieGrid, 0.0, 1.0);
-    specPow = 140.0;
-    specAmp = 1.15;
-    specTint = vec3(0.55, 0.85, 1.0);
+    // Central 6-die AI silicon with lithography grid and electric-blue thin-film iridescence.
+    float dieGrid = smoothstep(0.91, 1.0, abs(sin(vUv.x * 31.416))) + smoothstep(0.91, 1.0, abs(sin(vUv.y * 31.416)));
+    albedo = mix(vec3(0.04, 0.10, 0.26), vec3(0.24, 0.70, 1.0), fresnel * 0.92);
+    glow += vec3(0.07, 0.25, 0.54) * clamp(dieGrid, 0.0, 1.0);
+    specPow = 160.0;
+    specAmp = 1.25;
+    specTint = vec3(0.58, 0.88, 1.0);
   } else if (matType == 4) {
-    // Gold / copper pins and contacts.
-    specPow = 82.0;
-    specAmp = 0.95;
-    specTint = vec3(1.0, 0.86, 0.56);
+    // Gold / copper pins, standoffs, PCIe contacts and bond pads.
+    specPow = 96.0;
+    specAmp = 1.04;
+    specTint = vec3(1.0, 0.85, 0.52);
   } else if (matType == 5) {
-    // Electric-blue illuminated circuit trace with traveling signal wave.
-    float wave = smoothstep(0.45, 1.0, sin(vUv.x * 12.0 - uTime * 3.2));
-    glow = mix(vec3(0.14, 0.52, 1.0), vec3(0.58, 0.90, 1.0), wave) * (1.05 + 0.45 * wave);
-    albedo = vec3(0.10, 0.35, 0.80);
+    // Electric-blue illuminated circuit traces with crisp traveling signal pulses.
+    float waveA = smoothstep(0.55, 1.0, sin(vUv.x * 14.0 - uTime * 3.0));
+    float waveB = smoothstep(0.75, 1.0, sin(vUv.x * 7.0 + uTime * 1.4));
+    float pulse = max(waveA, waveB * 0.65);
+    glow = mix(vec3(0.14, 0.50, 0.98), vec3(0.56, 0.90, 1.0), pulse) * (0.95 + 0.42 * pulse);
+    albedo = vec3(0.09, 0.32, 0.78);
+    specPow = 64.0;
+    specAmp = 0.45;
   }
 
   float s1 = pow(max(dot(N, H1), 0.0), specPow) * specAmp;
-  float s2 = pow(max(dot(N, H2), 0.0), specPow * 0.7) * specAmp * 0.55;
+  float s2 = pow(max(dot(N, H2), 0.0), specPow * 0.75) * specAmp * 0.55;
+  float sc = pow(max(dot(N, Hc), 0.0), 36.0) * coreAtt * (matType == 1 ? 0.16 : 0.42);
 
-  vec3 lit = albedo * (0.20 + 0.78 * d1 + 0.26 * d2 + 0.14 * d3);
-  lit += specTint * s1 + vec3(0.28, 0.65, 1.0) * s2;
-  lit += vec3(0.18, 0.54, 1.0) * fresnel * (matType == 1 ? 0.18 : 0.42);
+  vec3 studioAmbient = mix(vec3(0.12, 0.14, 0.18), vec3(0.22, 0.28, 0.38), N.y * 0.5 + 0.5);
+  vec3 lit = albedo * (studioAmbient + 0.82 * d1 + 0.28 * d2 + 0.12 * d3);
+  lit += albedo * vec3(0.20, 0.56, 1.0) * dc * 0.62;
+  lit += specTint * s1 + vec3(0.32, 0.68, 1.0) * s2 + vec3(0.28, 0.70, 1.0) * sc;
+  lit += vec3(0.20, 0.58, 1.0) * fresnel * (matType == 1 ? 0.16 : 0.36);
   lit += glow;
   if (selected > 0.01) {
-    lit += vec3(0.20, 0.62, 1.0) * (0.32 + 0.55 * fresnel) * selected;
+    lit += vec3(0.22, 0.64, 1.0) * (0.34 + 0.56 * fresnel) * selected;
   }
 
+  // Soft filmic shoulder to prevent bright metallic specular clipping
+  lit = lit / (lit * 0.34 + 0.88);
   gl_FragColor = vec4(lit, baseAlpha);
 }
 `;

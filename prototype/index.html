@@ -13,29 +13,20 @@
 </head>
 <body>
 <header><nav class="wrap" aria-label="Main">
- <a class="brand" href="#home" aria-label="Piyush Karnatak home"><picture><source media="(max-width:760px)" srcset="./assets/favicon.svg"><img src="./assets/brand-mark.svg" alt="" width="144" height="40"></picture></a>
+ <a class="brand" href="#home" aria-label="Piyush Karnatak home"><picture><source media="(max-width:760px)" srcset="./assets/favicon.svg"><img src="./assets/brand-mark.svg" alt="" width="132" height="36"></picture><span class="role-tag micro">Software &amp; AI Systems Engineer</span></a>
  <a href="#projects">Projects</a><a href="#lab">Lab</a><a href="#about">About</a><a href="#contact">Contact</a>
  <button id="commands" aria-label="Open command palette"><i data-icon="command"></i><kbd>Ctrl K</kbd></button>
 </nav></header>
-<main class="wrap">
-<section id="home">
- <div class="intro">
-  <div class="location micro"><i data-icon="pin"></i>Uttarakhand, India <span>B.Tech CSE ’27</span></div>
-  <h1>Piyush<br>Karnatak<span>.</span></h1>
-  <strong>Software &amp; AI Systems Engineer</strong>
-  <p>I build C++ simulation engines, multilingual tokenizers and explainable machine learning systems.</p>
-  <div class="chips"><span>GEHU Bhimtal · 7.71 GPA</span><span>PBL Team Lead</span><span>6 systems</span></div>
-  <div class="actions"><a class="primary" href="#projects">Explore projects <i data-icon="down"></i></a><a class="secondary" id="github" href="https://github.com/pk002-hunter"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></div>
+<main>
+<section id="home" class="hero-stage">
+ <div class="hero-head wrap">
+  <h1 class="hero-title">PIYUSH KARNATAK</h1>
+  <div class="hero-sub">
+   <p class="hero-meta"><span class="live-dot"></span>Software &amp; AI Systems Engineer · B.Tech CSE ’27 · GEHU Bhimtal (7.71 GPA)</p>
+   <div class="actions"><a class="primary" href="#projects">Explore projects <i data-icon="down"></i></a><a class="secondary" id="github" href="https://github.com/pk002-hunter"><i data-icon="github"></i>GitHub<i data-icon="external"></i></a></div>
+  </div>
  </div>
  <div class="board-shell" id="board-stage" data-mode="standard">
-  <div class="bar">
-   <strong><i data-icon="cpu"></i>System Architecture</strong>
-   <small>6-Die AI Core</small>
-   <div class="bar-tools">
-    <button id="board-explode" aria-pressed="true">Assemble</button>
-    <button id="board-reset" title="Reset 3D view" aria-label="Reset 3D view">Reset</button>
-   </div>
-  </div>
   <div class="board-viewport">
    <canvas id="board-canvas" tabindex="0" aria-label="Interactive 3D exploded motherboard. Drag to orbit, use arrow keys to rotate, plus and minus to zoom, E to toggle explode, R to reset, or 1 to 3 for view modes."></canvas>
    <div id="board-hotspots" aria-label="Motherboard section links"></div>
@@ -54,21 +45,32 @@
     </div>
    </div>
   </div>
-  <div class="board-controls">
+  <nav class="mobile-modules wrap" aria-label="Hardware module shortcuts">
+   <a href="#about">About</a>
+   <a href="#skills">Skills</a>
+   <a href="#projects">Projects</a>
+   <a href="#lab">Lab</a>
+   <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener">GitHub ↗</a>
+  </nav>
+  <div class="board-controls wrap">
    <div class="mode-switch" role="group" aria-label="Motherboard view mode">
     <button type="button" data-view-mode="0" aria-pressed="true">Standard</button>
-    <button type="button" data-view-mode="1" aria-pressed="false">X-Ray</button>
-    <button type="button" data-view-mode="2" aria-pressed="false">Thermal</button>
+    <button type="button" data-view-mode="1" aria-pressed="false" title="Illustrative X-ray view">X-Ray</button>
+    <button type="button" data-view-mode="2" aria-pressed="false" title="Illustrative thermal view">Thermal</button>
    </div>
-   <div class="zoom-tools">
-    <button id="board-zoom-out" type="button" aria-label="Zoom out">−</button>
-    <button id="board-zoom-in" type="button" aria-label="Zoom in">+</button>
+   <div class="board-actions">
+    <button id="board-explode" type="button" aria-pressed="true">Assemble</button>
+    <button id="board-reset" type="button" title="Reset 3D view" aria-label="Reset 3D view">Reset</button>
+    <div class="zoom-tools">
+     <button id="board-zoom-out" type="button" aria-label="Zoom out">−</button>
+     <button id="board-zoom-in" type="button" aria-label="Zoom in">+</button>
+    </div>
    </div>
-   <div id="board-note" class="micro" aria-live="polite">Interactive 3D hardware model · Drag to orbit, click modules to jump</div>
+   <div id="board-note" class="micro" aria-live="polite">Drag to orbit · Scroll with Ctrl/Alt or ± to zoom · Click modules to navigate</div>
   </div>
  </div>
 </section>
-<nav class="index-strip" aria-label="Portfolio index">
+<nav class="index-strip wrap" aria-label="Portfolio index">
  <span class="micro">Index //</span>
  <a href="#projects">01 Projects</a>
  <a href="#lab">02 Lab</a>
@@ -77,14 +79,14 @@
  <a href="#contact">05 Contact</a>
  <a href="https://github.com/pk002-hunter" target="_blank" rel="noopener">06 GitHub ↗</a>
 </nav>
-<section id="projects">
+<section id="projects" class="wrap">
  <div class="heading"><h2>Project inspector</h2><span class="micro">06 projects</span></div>
  <div class="inspector">
   <div id="catalog" role="toolbar" aria-label="Select a project"></div>
   <article id="detail" aria-labelledby="project-title"></article>
  </div>
 </section>
-<section id="lab">
+<section id="lab" class="wrap">
  <div class="heading"><h2>Systems lab</h2><span class="micro">Live simulation &amp; tokenizer research</span></div>
  <div class="lab-grid">
   <div class="console">
@@ -113,7 +115,7 @@
   </article>
  </div>
 </section>
-<section id="about"><h2>About</h2>
+<section id="about" class="wrap"><h2>About</h2>
  <div class="about">
   <div><p>I study computer science in Bhimtal, Uttarakhand. My projects range from keeping a swarm running on a low-resource server to showing which amenities affect a rent estimate.</p>
    <div class="record"><small>Education · Aug 2023 – Expected 2027</small><h3>Graphic Era Hill University, Bhimtal</h3>B.Tech CSE · GPA 7.71 / 10.00</div>
